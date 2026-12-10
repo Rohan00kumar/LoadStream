@@ -1,34 +1,11 @@
 import { LoadBalancer, ServerRuntimeState } from "./base";
 import { AlgorithmType, SimulationRequest } from "../types";
 
-export type PPOModelMode = "live_backend" | "simulated_model";
-
 export class PPOPolicyBalancer implements LoadBalancer {
   readonly algorithmId: AlgorithmType = "ppo";
-  public static modelStatus: PPOModelMode = "simulated_model";
-  public static statusLabel: string = "Simulated Neural Policy (Offline Checkpoint)";
 
-  public static async checkBackendAvailability(): Promise<{
-    isBackendLive: boolean;
-    label: string;
-  }> {
-    try {
-      const res = await fetch("http://127.0.0.1:8000/api/health", {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-        cache: "no-store",
-      });
-      if (res.ok) {
-        PPOPolicyBalancer.modelStatus = "live_backend";
-        PPOPolicyBalancer.statusLabel = "Trained Policy (Backend Connected)";
-        return { isBackendLive: true, label: PPOPolicyBalancer.statusLabel };
-      }
-    } catch {
-      // Backend not running on 8000
-    }
-    PPOPolicyBalancer.modelStatus = "simulated_model";
-    PPOPolicyBalancer.statusLabel = "Simulated Neural Policy (Offline Checkpoint)";
-    return { isBackendLive: false, label: PPOPolicyBalancer.statusLabel };
+  public static async checkBackendAvailability() {
+    return { isBackendLive: false, label: "Adaptive heuristic" };
   }
 
   selectServer(
@@ -41,7 +18,7 @@ export class PPOPolicyBalancer implements LoadBalancer {
 
     if (healthyServers.length === 0) return null;
 
-    // Deep Reinforcement Learning Multi-Objective Value Function
+    // Adaptive routing score
     // Objective: minimize tail latency, prevent saturation, match task size to CPU capability
     let bestServer = healthyServers[0];
     let highestValue = -Infinity;

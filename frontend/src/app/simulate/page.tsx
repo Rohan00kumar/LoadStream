@@ -82,7 +82,7 @@ export default function SimulateHubPage() {
               </div>
             </Link>
 
-            {/* Card 3: Infrastructure Playground */}
+            {/* Card 3: Infrastructure Lab */}
             <Link href="/simulate/infrastructure" className="sim-card sim-card-infra">
               <div className="sim-card-top">
                 <div className="sim-icon-box">
@@ -103,7 +103,7 @@ export default function SimulateHubPage() {
                     <line x1="12" y1="8" x2="18" y2="16" />
                   </svg>
                 </div>
-                <h3 className="sim-card-name">Infrastructure Playground</h3>
+                <h3 className="sim-card-name">Infrastructure Lab</h3>
                 <p className="sim-card-desc">
                   Build virtual servers and simulate traffic and failures.
                 </p>
@@ -158,6 +158,7 @@ export default function SimulateHubPage() {
           <div className="footer-links">
             <Link href="/">Home</Link>
             <Link href="/simulate">Simulate</Link>
+            <Link href="/simulate/runs">Saved Runs</Link>
           </div>
         </div>
       </footer>

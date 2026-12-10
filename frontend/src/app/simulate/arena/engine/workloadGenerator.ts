@@ -1,7 +1,7 @@
-import { SimulationRequest, WorkloadConfig, RequestComplexity } from "../types";
+import { SimulationRequest, WorkloadConfig } from "../types";
 
 // Deterministic 32-bit PRNG (Mulberry32) for reproducible workloads
-function createPRNG(seed: number) {
+export function createPRNG(seed: number) {
   let s = seed >>> 0;
   return function () {
     s = (s + 0x6d2b79f5) >>> 0;
@@ -12,7 +12,7 @@ function createPRNG(seed: number) {
 }
 
 export function generateWorkload(config: WorkloadConfig): SimulationRequest[] {
-  const prng = createPRNG(config.seed || 42);
+  const prng = createPRNG(config.seed);
   const requests: SimulationRequest[] = [];
   const baseIntervalMs = 1000 / Math.max(1, config.requestsPerSecond);
 

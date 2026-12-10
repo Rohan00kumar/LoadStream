@@ -1,0 +1,2944 @@
+{
+  "model": {
+    "format": "loadstream-ppo-linear-v1",
+    "version": "ppo-linear-v1-seed2026",
+    "weights": [
+      5.831615448044616e-17,
+      -1.1470401114329558,
+      -1.216459037582651,
+      -0.20092857250666424,
+      -1.5560943745294884
+    ],
+    "training": {
+      "seed": 2026,
+      "iterations": 80,
+      "epochs": 5,
+      "clip": 0.2,
+      "learningRate": 0.15
+    }
+  },
+  "benchmarks": [
+    {
+      "scenario": "steady",
+      "config": {
+        "version": 1,
+        "workload": {
+          "totalRequests": 160,
+          "requestsPerSecond": 30,
+          "concurrentUsers": 10,
+          "pattern": "constant",
+          "complexity": "mixed",
+          "seed": 801,
+          "timeoutMs": 300
+        },
+        "servers": [
+          {
+            "id": "srv-1",
+            "name": "Server 1",
+            "region": "local",
+            "cpuCores": 4,
+            "memoryGb": 8,
+            "maxConcurrent": 3,
+            "weight": 4,
+            "baseLatencyMs": 12,
+            "status": "healthy"
+          },
+          {
+            "id": "srv-2",
+            "name": "Server 2",
+            "region": "local",
+            "cpuCores": 8,
+            "memoryGb": 16,
+            "maxConcurrent": 3,
+            "weight": 8,
+            "baseLatencyMs": 16,
+            "status": "healthy"
+          },
+          {
+            "id": "srv-3",
+            "name": "Server 3",
+            "region": "local",
+            "cpuCores": 2,
+            "memoryGb": 4,
+            "maxConcurrent": 3,
+            "weight": 2,
+            "baseLatencyMs": 20,
+            "status": "healthy"
+          }
+        ],
+        "primary": "srv-1",
+        "policies": [
+          "no_balancer",
+          "round_robin",
+          "random",
+          "least_connections",
+          "weighted_round_robin",
+          "ppo",
+          "trained_ppo"
+        ],
+        "incidents": []
+      },
+      "results": [
+        {
+          "policy": "no_balancer",
+          "counts": {
+            "success": 160,
+            "timeout": 0,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 160,
+              "routesPerSlot": 53.333333333333336
+            },
+            {
+              "id": "srv-2",
+              "routed": 0,
+              "routesPerSlot": 0
+            },
+            {
+              "id": "srv-3",
+              "routed": 0,
+              "routesPerSlot": 0
+            }
+          ],
+          "successRate": 1,
+          "throughput": 29.16514764855997,
+          "median": 42,
+          "p95": 221,
+          "queueWait": 3.3625,
+          "imbalance": 1.4142135623730951,
+          "timeoutRate": 0
+        },
+        {
+          "policy": "round_robin",
+          "counts": {
+            "success": 156,
+            "timeout": 4,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 54,
+              "routesPerSlot": 18
+            },
+            {
+              "id": "srv-2",
+              "routed": 53,
+              "routesPerSlot": 17.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 53,
+              "routesPerSlot": 17.666666666666668
+            }
+          ],
+          "successRate": 0.975,
+          "throughput": 28.969359331476323,
+          "median": 54,
+          "p95": 190,
+          "queueWait": 0,
+          "imbalance": 0.00883883476483181,
+          "timeoutRate": 0.025
+        },
+        {
+          "policy": "random",
+          "counts": {
+            "success": 148,
+            "timeout": 12,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 57,
+              "routesPerSlot": 19
+            },
+            {
+              "id": "srv-2",
+              "routed": 52,
+              "routesPerSlot": 17.333333333333332
+            },
+            {
+              "id": "srv-3",
+              "routed": 51,
+              "routesPerSlot": 17
+            }
+          ],
+          "successRate": 0.925,
+          "throughput": 26.599568655643424,
+          "median": 53,
+          "p95": 182,
+          "queueWait": 0.4125,
+          "imbalance": 0.04921254921257384,
+          "timeoutRate": 0.075
+        },
+        {
+          "policy": "least_connections",
+          "counts": {
+            "success": 159,
+            "timeout": 1,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 72,
+              "routesPerSlot": 24
+            },
+            {
+              "id": "srv-2",
+              "routed": 68,
+              "routesPerSlot": 22.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 20,
+              "routesPerSlot": 6.666666666666667
+            }
+          ],
+          "successRate": 0.99375,
+          "throughput": 28.982865475756473,
+          "median": 43,
+          "p95": 188,
+          "queueWait": 0,
+          "imbalance": 0.44300112866673375,
+          "timeoutRate": 0.00625
+        },
+        {
+          "policy": "weighted_round_robin",
+          "counts": {
+            "success": 159,
+            "timeout": 1,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 46,
+              "routesPerSlot": 15.333333333333334
+            },
+            {
+              "id": "srv-2",
+              "routed": 91,
+              "routesPerSlot": 30.333333333333332
+            },
+            {
+              "id": "srv-3",
+              "routed": 23,
+              "routesPerSlot": 7.666666666666667
+            }
+          ],
+          "successRate": 0.99375,
+          "throughput": 28.576563623292596,
+          "median": 43,
+          "p95": 183,
+          "queueWait": 0,
+          "imbalance": 0.5295192394993784,
+          "timeoutRate": 0.00625
+        },
+        {
+          "policy": "ppo",
+          "counts": {
+            "success": 160,
+            "timeout": 0,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 77,
+              "routesPerSlot": 25.666666666666668
+            },
+            {
+              "id": "srv-2",
+              "routed": 62,
+              "routesPerSlot": 20.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 21,
+              "routesPerSlot": 7
+            }
+          ],
+          "successRate": 1,
+          "throughput": 29.624143677096836,
+          "median": 48,
+          "p95": 134,
+          "queueWait": 0,
+          "imbalance": 0.4437940119019183,
+          "timeoutRate": 0
+        },
+        {
+          "policy": "trained_ppo",
+          "counts": {
+            "success": 160,
+            "timeout": 0,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 50,
+              "routesPerSlot": 16.666666666666668
+            },
+            {
+              "id": "srv-2",
+              "routed": 92,
+              "routesPerSlot": 30.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 18,
+              "routesPerSlot": 6
+            }
+          ],
+          "modelVersion": "ppo-linear-v1-seed2026",
+          "successRate": 1,
+          "throughput": 29.624143677096836,
+          "median": 43,
+          "p95": 134,
+          "queueWait": 0,
+          "imbalance": 0.5681659088681756,
+          "timeoutRate": 0
+        }
+      ],
+      "comparisons": [
+        {
+          "baseline": "no_balancer",
+          "outcome": "win"
+        },
+        {
+          "baseline": "round_robin",
+          "outcome": "win"
+        },
+        {
+          "baseline": "random",
+          "outcome": "win"
+        },
+        {
+          "baseline": "least_connections",
+          "outcome": "win"
+        },
+        {
+          "baseline": "weighted_round_robin",
+          "outcome": "win"
+        },
+        {
+          "baseline": "ppo",
+          "outcome": "tie"
+        }
+      ]
+    },
+    {
+      "scenario": "steady",
+      "config": {
+        "version": 1,
+        "workload": {
+          "totalRequests": 160,
+          "requestsPerSecond": 30,
+          "concurrentUsers": 10,
+          "pattern": "constant",
+          "complexity": "mixed",
+          "seed": 802,
+          "timeoutMs": 300
+        },
+        "servers": [
+          {
+            "id": "srv-1",
+            "name": "Server 1",
+            "region": "local",
+            "cpuCores": 4,
+            "memoryGb": 8,
+            "maxConcurrent": 3,
+            "weight": 4,
+            "baseLatencyMs": 12,
+            "status": "healthy"
+          },
+          {
+            "id": "srv-2",
+            "name": "Server 2",
+            "region": "local",
+            "cpuCores": 8,
+            "memoryGb": 16,
+            "maxConcurrent": 3,
+            "weight": 8,
+            "baseLatencyMs": 16,
+            "status": "healthy"
+          },
+          {
+            "id": "srv-3",
+            "name": "Server 3",
+            "region": "local",
+            "cpuCores": 2,
+            "memoryGb": 4,
+            "maxConcurrent": 3,
+            "weight": 2,
+            "baseLatencyMs": 20,
+            "status": "healthy"
+          }
+        ],
+        "primary": "srv-1",
+        "policies": [
+          "no_balancer",
+          "round_robin",
+          "random",
+          "least_connections",
+          "weighted_round_robin",
+          "ppo",
+          "trained_ppo"
+        ],
+        "incidents": []
+      },
+      "results": [
+        {
+          "policy": "no_balancer",
+          "counts": {
+            "success": 160,
+            "timeout": 0,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 160,
+              "routesPerSlot": 53.333333333333336
+            },
+            {
+              "id": "srv-2",
+              "routed": 0,
+              "routesPerSlot": 0
+            },
+            {
+              "id": "srv-3",
+              "routed": 0,
+              "routesPerSlot": 0
+            }
+          ],
+          "successRate": 1,
+          "throughput": 29.52029520295203,
+          "median": 40,
+          "p95": 227,
+          "queueWait": 3.975,
+          "imbalance": 1.4142135623730951,
+          "timeoutRate": 0
+        },
+        {
+          "policy": "round_robin",
+          "counts": {
+            "success": 155,
+            "timeout": 5,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 54,
+              "routesPerSlot": 18
+            },
+            {
+              "id": "srv-2",
+              "routed": 53,
+              "routesPerSlot": 17.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 53,
+              "routesPerSlot": 17.666666666666668
+            }
+          ],
+          "successRate": 0.96875,
+          "throughput": 28.608342561830934,
+          "median": 52,
+          "p95": 182,
+          "queueWait": 0,
+          "imbalance": 0.00883883476483181,
+          "timeoutRate": 0.03125
+        },
+        {
+          "policy": "random",
+          "counts": {
+            "success": 152,
+            "timeout": 8,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 52,
+              "routesPerSlot": 17.333333333333332
+            },
+            {
+              "id": "srv-2",
+              "routed": 53,
+              "routesPerSlot": 17.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 55,
+              "routesPerSlot": 18.333333333333332
+            }
+          ],
+          "successRate": 0.95,
+          "throughput": 27.879677182685253,
+          "median": 51,
+          "p95": 203,
+          "queueWait": 1.14375,
+          "imbalance": 0.02338535866733712,
+          "timeoutRate": 0.05
+        },
+        {
+          "policy": "least_connections",
+          "counts": {
+            "success": 158,
+            "timeout": 2,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 69,
+              "routesPerSlot": 23
+            },
+            {
+              "id": "srv-2",
+              "routed": 73,
+              "routesPerSlot": 24.333333333333332
+            },
+            {
+              "id": "srv-3",
+              "routed": 18,
+              "routesPerSlot": 6
+            }
+          ],
+          "successRate": 0.9875,
+          "throughput": 29.455630126771066,
+          "median": 38,
+          "p95": 179,
+          "queueWait": 0,
+          "imbalance": 0.4694577989553481,
+          "timeoutRate": 0.0125
+        },
+        {
+          "policy": "weighted_round_robin",
+          "counts": {
+            "success": 158,
+            "timeout": 2,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 46,
+              "routesPerSlot": 15.333333333333334
+            },
+            {
+              "id": "srv-2",
+              "routed": 91,
+              "routesPerSlot": 30.333333333333332
+            },
+            {
+              "id": "srv-3",
+              "routed": 23,
+              "routesPerSlot": 7.666666666666667
+            }
+          ],
+          "successRate": 0.9875,
+          "throughput": 29.324424647364513,
+          "median": 39,
+          "p95": 145,
+          "queueWait": 0,
+          "imbalance": 0.5295192394993784,
+          "timeoutRate": 0.0125
+        },
+        {
+          "policy": "ppo",
+          "counts": {
+            "success": 160,
+            "timeout": 0,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 80,
+              "routesPerSlot": 26.666666666666668
+            },
+            {
+              "id": "srv-2",
+              "routed": 55,
+              "routesPerSlot": 18.333333333333332
+            },
+            {
+              "id": "srv-3",
+              "routed": 25,
+              "routesPerSlot": 8.333333333333334
+            }
+          ],
+          "successRate": 1,
+          "throughput": 29.531192321889996,
+          "median": 40,
+          "p95": 145,
+          "queueWait": 0,
+          "imbalance": 0.4215855488510013,
+          "timeoutRate": 0
+        },
+        {
+          "policy": "trained_ppo",
+          "counts": {
+            "success": 160,
+            "timeout": 0,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 50,
+              "routesPerSlot": 16.666666666666668
+            },
+            {
+              "id": "srv-2",
+              "routed": 91,
+              "routesPerSlot": 30.333333333333332
+            },
+            {
+              "id": "srv-3",
+              "routed": 19,
+              "routesPerSlot": 6.333333333333333
+            }
+          ],
+          "modelVersion": "ppo-linear-v1-seed2026",
+          "successRate": 1,
+          "throughput": 29.69561989606533,
+          "median": 39,
+          "p95": 134,
+          "queueWait": 0,
+          "imbalance": 0.5529042638649118,
+          "timeoutRate": 0
+        }
+      ],
+      "comparisons": [
+        {
+          "baseline": "no_balancer",
+          "outcome": "win"
+        },
+        {
+          "baseline": "round_robin",
+          "outcome": "win"
+        },
+        {
+          "baseline": "random",
+          "outcome": "win"
+        },
+        {
+          "baseline": "least_connections",
+          "outcome": "win"
+        },
+        {
+          "baseline": "weighted_round_robin",
+          "outcome": "win"
+        },
+        {
+          "baseline": "ppo",
+          "outcome": "win"
+        }
+      ]
+    },
+    {
+      "scenario": "steady",
+      "config": {
+        "version": 1,
+        "workload": {
+          "totalRequests": 160,
+          "requestsPerSecond": 30,
+          "concurrentUsers": 10,
+          "pattern": "constant",
+          "complexity": "mixed",
+          "seed": 803,
+          "timeoutMs": 300
+        },
+        "servers": [
+          {
+            "id": "srv-1",
+            "name": "Server 1",
+            "region": "local",
+            "cpuCores": 4,
+            "memoryGb": 8,
+            "maxConcurrent": 3,
+            "weight": 4,
+            "baseLatencyMs": 12,
+            "status": "healthy"
+          },
+          {
+            "id": "srv-2",
+            "name": "Server 2",
+            "region": "local",
+            "cpuCores": 8,
+            "memoryGb": 16,
+            "maxConcurrent": 3,
+            "weight": 8,
+            "baseLatencyMs": 16,
+            "status": "healthy"
+          },
+          {
+            "id": "srv-3",
+            "name": "Server 3",
+            "region": "local",
+            "cpuCores": 2,
+            "memoryGb": 4,
+            "maxConcurrent": 3,
+            "weight": 2,
+            "baseLatencyMs": 20,
+            "status": "healthy"
+          }
+        ],
+        "primary": "srv-1",
+        "policies": [
+          "no_balancer",
+          "round_robin",
+          "random",
+          "least_connections",
+          "weighted_round_robin",
+          "ppo",
+          "trained_ppo"
+        ],
+        "incidents": []
+      },
+      "results": [
+        {
+          "policy": "no_balancer",
+          "counts": {
+            "success": 160,
+            "timeout": 0,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 160,
+              "routesPerSlot": 53.333333333333336
+            },
+            {
+              "id": "srv-2",
+              "routed": 0,
+              "routesPerSlot": 0
+            },
+            {
+              "id": "srv-3",
+              "routed": 0,
+              "routesPerSlot": 0
+            }
+          ],
+          "successRate": 1,
+          "throughput": 29.651593773165306,
+          "median": 63,
+          "p95": 223,
+          "queueWait": 7.6125,
+          "imbalance": 1.4142135623730951,
+          "timeoutRate": 0
+        },
+        {
+          "policy": "round_robin",
+          "counts": {
+            "success": 154,
+            "timeout": 6,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 54,
+              "routesPerSlot": 18
+            },
+            {
+              "id": "srv-2",
+              "routed": 53,
+              "routesPerSlot": 17.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 53,
+              "routesPerSlot": 17.666666666666668
+            }
+          ],
+          "successRate": 0.9625,
+          "throughput": 28.492136910268272,
+          "median": 52,
+          "p95": 180,
+          "queueWait": 0,
+          "imbalance": 0.00883883476483181,
+          "timeoutRate": 0.0375
+        },
+        {
+          "policy": "random",
+          "counts": {
+            "success": 151,
+            "timeout": 9,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 55,
+              "routesPerSlot": 18.333333333333332
+            },
+            {
+              "id": "srv-2",
+              "routed": 48,
+              "routesPerSlot": 16
+            },
+            {
+              "id": "srv-3",
+              "routed": 57,
+              "routesPerSlot": 19
+            }
+          ],
+          "successRate": 0.94375,
+          "throughput": 27.600073112776457,
+          "median": 52,
+          "p95": 184,
+          "queueWait": 0.875,
+          "imbalance": 0.07234898064243891,
+          "timeoutRate": 0.05625
+        },
+        {
+          "policy": "least_connections",
+          "counts": {
+            "success": 159,
+            "timeout": 1,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 75,
+              "routesPerSlot": 25
+            },
+            {
+              "id": "srv-2",
+              "routed": 67,
+              "routesPerSlot": 22.333333333333332
+            },
+            {
+              "id": "srv-3",
+              "routed": 18,
+              "routesPerSlot": 6
+            }
+          ],
+          "successRate": 0.99375,
+          "throughput": 29.466271312083023,
+          "median": 41,
+          "p95": 168,
+          "queueWait": 0,
+          "imbalance": 0.4724437797241065,
+          "timeoutRate": 0.00625
+        },
+        {
+          "policy": "weighted_round_robin",
+          "counts": {
+            "success": 156,
+            "timeout": 4,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 46,
+              "routesPerSlot": 15.333333333333334
+            },
+            {
+              "id": "srv-2",
+              "routed": 91,
+              "routesPerSlot": 30.333333333333332
+            },
+            {
+              "id": "srv-3",
+              "routed": 23,
+              "routesPerSlot": 7.666666666666667
+            }
+          ],
+          "successRate": 0.975,
+          "throughput": 28.910303928836175,
+          "median": 41,
+          "p95": 156,
+          "queueWait": 0,
+          "imbalance": 0.5295192394993784,
+          "timeoutRate": 0.025
+        },
+        {
+          "policy": "ppo",
+          "counts": {
+            "success": 160,
+            "timeout": 0,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 72,
+              "routesPerSlot": 24
+            },
+            {
+              "id": "srv-2",
+              "routed": 67,
+              "routesPerSlot": 22.333333333333332
+            },
+            {
+              "id": "srv-3",
+              "routed": 21,
+              "routesPerSlot": 7
+            }
+          ],
+          "successRate": 1,
+          "throughput": 29.66808826256258,
+          "median": 42,
+          "p95": 160,
+          "queueWait": 0,
+          "imbalance": 0.4303886325171705,
+          "timeoutRate": 0
+        },
+        {
+          "policy": "trained_ppo",
+          "counts": {
+            "success": 160,
+            "timeout": 0,
+            "overloaded": 0,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 41,
+              "routesPerSlot": 13.666666666666666
+            },
+            {
+              "id": "srv-2",
+              "routed": 104,
+              "routesPerSlot": 34.666666666666664
+            },
+            {
+              "id": "srv-3",
+              "routed": 15,
+              "routesPerSlot": 5
+            }
+          ],
+          "modelVersion": "ppo-linear-v1-seed2026",
+          "successRate": 1,
+          "throughput": 29.66808826256258,
+          "median": 43,
+          "p95": 132,
+          "queueWait": 0,
+          "imbalance": 0.7006135703795638,
+          "timeoutRate": 0
+        }
+      ],
+      "comparisons": [
+        {
+          "baseline": "no_balancer",
+          "outcome": "win"
+        },
+        {
+          "baseline": "round_robin",
+          "outcome": "win"
+        },
+        {
+          "baseline": "random",
+          "outcome": "win"
+        },
+        {
+          "baseline": "least_connections",
+          "outcome": "win"
+        },
+        {
+          "baseline": "weighted_round_robin",
+          "outcome": "win"
+        },
+        {
+          "baseline": "ppo",
+          "outcome": "win"
+        }
+      ]
+    },
+    {
+      "scenario": "spike",
+      "config": {
+        "version": 1,
+        "workload": {
+          "totalRequests": 160,
+          "requestsPerSecond": 85,
+          "concurrentUsers": 10,
+          "pattern": "spike",
+          "complexity": "mixed",
+          "seed": 801,
+          "timeoutMs": 300
+        },
+        "servers": [
+          {
+            "id": "srv-1",
+            "name": "Server 1",
+            "region": "local",
+            "cpuCores": 4,
+            "memoryGb": 8,
+            "maxConcurrent": 3,
+            "weight": 4,
+            "baseLatencyMs": 12,
+            "status": "healthy"
+          },
+          {
+            "id": "srv-2",
+            "name": "Server 2",
+            "region": "local",
+            "cpuCores": 8,
+            "memoryGb": 16,
+            "maxConcurrent": 3,
+            "weight": 8,
+            "baseLatencyMs": 16,
+            "status": "healthy"
+          },
+          {
+            "id": "srv-3",
+            "name": "Server 3",
+            "region": "local",
+            "cpuCores": 2,
+            "memoryGb": 4,
+            "maxConcurrent": 3,
+            "weight": 2,
+            "baseLatencyMs": 20,
+            "status": "healthy"
+          }
+        ],
+        "primary": "srv-1",
+        "policies": [
+          "no_balancer",
+          "round_robin",
+          "random",
+          "least_connections",
+          "weighted_round_robin",
+          "ppo",
+          "trained_ppo"
+        ],
+        "incidents": []
+      },
+      "results": [
+        {
+          "policy": "no_balancer",
+          "counts": {
+            "success": 70,
+            "timeout": 10,
+            "overloaded": 80,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 160,
+              "routesPerSlot": 53.333333333333336
+            },
+            {
+              "id": "srv-2",
+              "routed": 0,
+              "routesPerSlot": 0
+            },
+            {
+              "id": "srv-3",
+              "routed": 0,
+              "routesPerSlot": 0
+            }
+          ],
+          "successRate": 0.4375,
+          "throughput": 34.982508745627186,
+          "median": 171,
+          "p95": 280,
+          "queueWait": 56.05,
+          "imbalance": 1.4142135623730951,
+          "timeoutRate": 0.0625
+        },
+        {
+          "policy": "round_robin",
+          "counts": {
+            "success": 138,
+            "timeout": 9,
+            "overloaded": 13,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 54,
+              "routesPerSlot": 18
+            },
+            {
+              "id": "srv-2",
+              "routed": 53,
+              "routesPerSlot": 17.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 53,
+              "routesPerSlot": 17.666666666666668
+            }
+          ],
+          "successRate": 0.8625,
+          "throughput": 71.42857142857143,
+          "median": 74,
+          "p95": 234,
+          "queueWait": 28.65625,
+          "imbalance": 0.00883883476483181,
+          "timeoutRate": 0.05625
+        },
+        {
+          "policy": "random",
+          "counts": {
+            "success": 135,
+            "timeout": 12,
+            "overloaded": 13,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 57,
+              "routesPerSlot": 19
+            },
+            {
+              "id": "srv-2",
+              "routed": 52,
+              "routesPerSlot": 17.333333333333332
+            },
+            {
+              "id": "srv-3",
+              "routed": 51,
+              "routesPerSlot": 17
+            }
+          ],
+          "successRate": 0.84375,
+          "throughput": 67.46626686656671,
+          "median": 66,
+          "p95": 231,
+          "queueWait": 33.1875,
+          "imbalance": 0.04921254921257384,
+          "timeoutRate": 0.075
+        },
+        {
+          "policy": "least_connections",
+          "counts": {
+            "success": 134,
+            "timeout": 6,
+            "overloaded": 20,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 68,
+              "routesPerSlot": 22.666666666666668
+            },
+            {
+              "id": "srv-2",
+              "routed": 70,
+              "routesPerSlot": 23.333333333333332
+            },
+            {
+              "id": "srv-3",
+              "routed": 22,
+              "routesPerSlot": 7.333333333333333
+            }
+          ],
+          "successRate": 0.8375,
+          "throughput": 71.46666666666667,
+          "median": 52,
+          "p95": 199,
+          "queueWait": 6.61875,
+          "imbalance": 0.4157072287078973,
+          "timeoutRate": 0.0375
+        },
+        {
+          "policy": "weighted_round_robin",
+          "counts": {
+            "success": 139,
+            "timeout": 6,
+            "overloaded": 15,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 46,
+              "routesPerSlot": 15.333333333333334
+            },
+            {
+              "id": "srv-2",
+              "routed": 91,
+              "routesPerSlot": 30.333333333333332
+            },
+            {
+              "id": "srv-3",
+              "routed": 23,
+              "routesPerSlot": 7.666666666666667
+            }
+          ],
+          "successRate": 0.86875,
+          "throughput": 73.15789473684211,
+          "median": 65,
+          "p95": 158,
+          "queueWait": 13.5,
+          "imbalance": 0.5295192394993784,
+          "timeoutRate": 0.0375
+        },
+        {
+          "policy": "ppo",
+          "counts": {
+            "success": 149,
+            "timeout": 2,
+            "overloaded": 9,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 62,
+              "routesPerSlot": 20.666666666666668
+            },
+            {
+              "id": "srv-2",
+              "routed": 68,
+              "routesPerSlot": 22.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 30,
+              "routesPerSlot": 10
+            }
+          ],
+          "successRate": 0.93125,
+          "throughput": 82.27498619547211,
+          "median": 71,
+          "p95": 241,
+          "queueWait": 21.21875,
+          "imbalance": 0.3127499000799201,
+          "timeoutRate": 0.0125
+        },
+        {
+          "policy": "trained_ppo",
+          "counts": {
+            "success": 151,
+            "timeout": 0,
+            "overloaded": 9,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 50,
+              "routesPerSlot": 16.666666666666668
+            },
+            {
+              "id": "srv-2",
+              "routed": 77,
+              "routesPerSlot": 25.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 33,
+              "routesPerSlot": 11
+            }
+          ],
+          "modelVersion": "ppo-linear-v1-seed2026",
+          "successRate": 0.94375,
+          "throughput": 82.73972602739725,
+          "median": 70,
+          "p95": 203,
+          "queueWait": 20.4375,
+          "imbalance": 0.3396919560425298,
+          "timeoutRate": 0
+        }
+      ],
+      "comparisons": [
+        {
+          "baseline": "no_balancer",
+          "outcome": "win"
+        },
+        {
+          "baseline": "round_robin",
+          "outcome": "win"
+        },
+        {
+          "baseline": "random",
+          "outcome": "win"
+        },
+        {
+          "baseline": "least_connections",
+          "outcome": "win"
+        },
+        {
+          "baseline": "weighted_round_robin",
+          "outcome": "win"
+        },
+        {
+          "baseline": "ppo",
+          "outcome": "win"
+        }
+      ]
+    },
+    {
+      "scenario": "spike",
+      "config": {
+        "version": 1,
+        "workload": {
+          "totalRequests": 160,
+          "requestsPerSecond": 85,
+          "concurrentUsers": 10,
+          "pattern": "spike",
+          "complexity": "mixed",
+          "seed": 802,
+          "timeoutMs": 300
+        },
+        "servers": [
+          {
+            "id": "srv-1",
+            "name": "Server 1",
+            "region": "local",
+            "cpuCores": 4,
+            "memoryGb": 8,
+            "maxConcurrent": 3,
+            "weight": 4,
+            "baseLatencyMs": 12,
+            "status": "healthy"
+          },
+          {
+            "id": "srv-2",
+            "name": "Server 2",
+            "region": "local",
+            "cpuCores": 8,
+            "memoryGb": 16,
+            "maxConcurrent": 3,
+            "weight": 8,
+            "baseLatencyMs": 16,
+            "status": "healthy"
+          },
+          {
+            "id": "srv-3",
+            "name": "Server 3",
+            "region": "local",
+            "cpuCores": 2,
+            "memoryGb": 4,
+            "maxConcurrent": 3,
+            "weight": 2,
+            "baseLatencyMs": 20,
+            "status": "healthy"
+          }
+        ],
+        "primary": "srv-1",
+        "policies": [
+          "no_balancer",
+          "round_robin",
+          "random",
+          "least_connections",
+          "weighted_round_robin",
+          "ppo",
+          "trained_ppo"
+        ],
+        "incidents": []
+      },
+      "results": [
+        {
+          "policy": "no_balancer",
+          "counts": {
+            "success": 73,
+            "timeout": 10,
+            "overloaded": 77,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 160,
+              "routesPerSlot": 53.333333333333336
+            },
+            {
+              "id": "srv-2",
+              "routed": 0,
+              "routesPerSlot": 0
+            },
+            {
+              "id": "srv-3",
+              "routed": 0,
+              "routesPerSlot": 0
+            }
+          ],
+          "successRate": 0.45625,
+          "throughput": 36.73880221439356,
+          "median": 146,
+          "p95": 299,
+          "queueWait": 58.91875,
+          "imbalance": 1.4142135623730951,
+          "timeoutRate": 0.0625
+        },
+        {
+          "policy": "round_robin",
+          "counts": {
+            "success": 138,
+            "timeout": 12,
+            "overloaded": 10,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 54,
+              "routesPerSlot": 18
+            },
+            {
+              "id": "srv-2",
+              "routed": 53,
+              "routesPerSlot": 17.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 53,
+              "routesPerSlot": 17.666666666666668
+            }
+          ],
+          "successRate": 0.8625,
+          "throughput": 69.45143432310014,
+          "median": 80,
+          "p95": 226,
+          "queueWait": 38.0125,
+          "imbalance": 0.00883883476483181,
+          "timeoutRate": 0.075
+        },
+        {
+          "policy": "random",
+          "counts": {
+            "success": 127,
+            "timeout": 17,
+            "overloaded": 16,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 52,
+              "routesPerSlot": 17.333333333333332
+            },
+            {
+              "id": "srv-2",
+              "routed": 53,
+              "routesPerSlot": 17.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 55,
+              "routesPerSlot": 18.333333333333332
+            }
+          ],
+          "successRate": 0.79375,
+          "throughput": 63.91545042778058,
+          "median": 74,
+          "p95": 230,
+          "queueWait": 43.9625,
+          "imbalance": 0.02338535866733712,
+          "timeoutRate": 0.10625
+        },
+        {
+          "policy": "least_connections",
+          "counts": {
+            "success": 136,
+            "timeout": 4,
+            "overloaded": 20,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 76,
+              "routesPerSlot": 25.333333333333332
+            },
+            {
+              "id": "srv-2",
+              "routed": 60,
+              "routesPerSlot": 20
+            },
+            {
+              "id": "srv-3",
+              "routed": 24,
+              "routesPerSlot": 8
+            }
+          ],
+          "successRate": 0.85,
+          "throughput": 75.93523171412619,
+          "median": 47,
+          "p95": 215,
+          "queueWait": 10.25,
+          "imbalance": 0.40773766075750234,
+          "timeoutRate": 0.025
+        },
+        {
+          "policy": "weighted_round_robin",
+          "counts": {
+            "success": 143,
+            "timeout": 6,
+            "overloaded": 11,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 46,
+              "routesPerSlot": 15.333333333333334
+            },
+            {
+              "id": "srv-2",
+              "routed": 91,
+              "routesPerSlot": 30.333333333333332
+            },
+            {
+              "id": "srv-3",
+              "routed": 23,
+              "routesPerSlot": 7.666666666666667
+            }
+          ],
+          "successRate": 0.89375,
+          "throughput": 76.26666666666667,
+          "median": 57,
+          "p95": 206,
+          "queueWait": 18.8625,
+          "imbalance": 0.5295192394993784,
+          "timeoutRate": 0.0375
+        },
+        {
+          "policy": "ppo",
+          "counts": {
+            "success": 143,
+            "timeout": 9,
+            "overloaded": 8,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 71,
+              "routesPerSlot": 23.666666666666668
+            },
+            {
+              "id": "srv-2",
+              "routed": 54,
+              "routesPerSlot": 18
+            },
+            {
+              "id": "srv-3",
+              "routed": 35,
+              "routesPerSlot": 11.666666666666666
+            }
+          ],
+          "successRate": 0.89375,
+          "throughput": 79.84366275823562,
+          "median": 70,
+          "p95": 219,
+          "queueWait": 34.08125,
+          "imbalance": 0.27570931250140973,
+          "timeoutRate": 0.05625
+        },
+        {
+          "policy": "trained_ppo",
+          "counts": {
+            "success": 151,
+            "timeout": 0,
+            "overloaded": 9,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 49,
+              "routesPerSlot": 16.333333333333332
+            },
+            {
+              "id": "srv-2",
+              "routed": 78,
+              "routesPerSlot": 26
+            },
+            {
+              "id": "srv-3",
+              "routed": 33,
+              "routesPerSlot": 11
+            }
+          ],
+          "modelVersion": "ppo-linear-v1-seed2026",
+          "successRate": 0.94375,
+          "throughput": 84.3104410943607,
+          "median": 64,
+          "p95": 205,
+          "queueWait": 24.64375,
+          "imbalance": 0.3492178761174749,
+          "timeoutRate": 0
+        }
+      ],
+      "comparisons": [
+        {
+          "baseline": "no_balancer",
+          "outcome": "win"
+        },
+        {
+          "baseline": "round_robin",
+          "outcome": "win"
+        },
+        {
+          "baseline": "random",
+          "outcome": "win"
+        },
+        {
+          "baseline": "least_connections",
+          "outcome": "win"
+        },
+        {
+          "baseline": "weighted_round_robin",
+          "outcome": "win"
+        },
+        {
+          "baseline": "ppo",
+          "outcome": "win"
+        }
+      ]
+    },
+    {
+      "scenario": "spike",
+      "config": {
+        "version": 1,
+        "workload": {
+          "totalRequests": 160,
+          "requestsPerSecond": 85,
+          "concurrentUsers": 10,
+          "pattern": "spike",
+          "complexity": "mixed",
+          "seed": 803,
+          "timeoutMs": 300
+        },
+        "servers": [
+          {
+            "id": "srv-1",
+            "name": "Server 1",
+            "region": "local",
+            "cpuCores": 4,
+            "memoryGb": 8,
+            "maxConcurrent": 3,
+            "weight": 4,
+            "baseLatencyMs": 12,
+            "status": "healthy"
+          },
+          {
+            "id": "srv-2",
+            "name": "Server 2",
+            "region": "local",
+            "cpuCores": 8,
+            "memoryGb": 16,
+            "maxConcurrent": 3,
+            "weight": 8,
+            "baseLatencyMs": 16,
+            "status": "healthy"
+          },
+          {
+            "id": "srv-3",
+            "name": "Server 3",
+            "region": "local",
+            "cpuCores": 2,
+            "memoryGb": 4,
+            "maxConcurrent": 3,
+            "weight": 2,
+            "baseLatencyMs": 20,
+            "status": "healthy"
+          }
+        ],
+        "primary": "srv-1",
+        "policies": [
+          "no_balancer",
+          "round_robin",
+          "random",
+          "least_connections",
+          "weighted_round_robin",
+          "ppo",
+          "trained_ppo"
+        ],
+        "incidents": []
+      },
+      "results": [
+        {
+          "policy": "no_balancer",
+          "counts": {
+            "success": 79,
+            "timeout": 5,
+            "overloaded": 76,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 160,
+              "routesPerSlot": 53.333333333333336
+            },
+            {
+              "id": "srv-2",
+              "routed": 0,
+              "routesPerSlot": 0
+            },
+            {
+              "id": "srv-3",
+              "routed": 0,
+              "routesPerSlot": 0
+            }
+          ],
+          "successRate": 0.49375,
+          "throughput": 41.73269941891178,
+          "median": 162,
+          "p95": 284,
+          "queueWait": 55.58125,
+          "imbalance": 1.4142135623730951,
+          "timeoutRate": 0.03125
+        },
+        {
+          "policy": "round_robin",
+          "counts": {
+            "success": 138,
+            "timeout": 11,
+            "overloaded": 11,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 54,
+              "routesPerSlot": 18
+            },
+            {
+              "id": "srv-2",
+              "routed": 53,
+              "routesPerSlot": 17.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 53,
+              "routesPerSlot": 17.666666666666668
+            }
+          ],
+          "successRate": 0.8625,
+          "throughput": 69.94424733907755,
+          "median": 68,
+          "p95": 288,
+          "queueWait": 41.8375,
+          "imbalance": 0.00883883476483181,
+          "timeoutRate": 0.06875
+        },
+        {
+          "policy": "random",
+          "counts": {
+            "success": 138,
+            "timeout": 9,
+            "overloaded": 13,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 55,
+              "routesPerSlot": 18.333333333333332
+            },
+            {
+              "id": "srv-2",
+              "routed": 48,
+              "routesPerSlot": 16
+            },
+            {
+              "id": "srv-3",
+              "routed": 57,
+              "routesPerSlot": 19
+            }
+          ],
+          "successRate": 0.8625,
+          "throughput": 74.4738262277388,
+          "median": 66,
+          "p95": 249,
+          "queueWait": 31.14375,
+          "imbalance": 0.07234898064243891,
+          "timeoutRate": 0.05625
+        },
+        {
+          "policy": "least_connections",
+          "counts": {
+            "success": 141,
+            "timeout": 2,
+            "overloaded": 17,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 71,
+              "routesPerSlot": 23.666666666666668
+            },
+            {
+              "id": "srv-2",
+              "routed": 59,
+              "routesPerSlot": 19.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 30,
+              "routesPerSlot": 10
+            }
+          ],
+          "successRate": 0.88125,
+          "throughput": 76.34001082837032,
+          "median": 56,
+          "p95": 164,
+          "queueWait": 6.1375,
+          "imbalance": 0.3227082660856397,
+          "timeoutRate": 0.0125
+        },
+        {
+          "policy": "weighted_round_robin",
+          "counts": {
+            "success": 148,
+            "timeout": 1,
+            "overloaded": 11,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 46,
+              "routesPerSlot": 15.333333333333334
+            },
+            {
+              "id": "srv-2",
+              "routed": 91,
+              "routesPerSlot": 30.333333333333332
+            },
+            {
+              "id": "srv-3",
+              "routed": 23,
+              "routesPerSlot": 7.666666666666667
+            }
+          ],
+          "successRate": 0.925,
+          "throughput": 81.36338647608576,
+          "median": 58,
+          "p95": 176,
+          "queueWait": 14.35,
+          "imbalance": 0.5295192394993784,
+          "timeoutRate": 0.00625
+        },
+        {
+          "policy": "ppo",
+          "counts": {
+            "success": 151,
+            "timeout": 3,
+            "overloaded": 6,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 65,
+              "routesPerSlot": 21.666666666666668
+            },
+            {
+              "id": "srv-2",
+              "routed": 59,
+              "routesPerSlot": 19.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 36,
+              "routesPerSlot": 12
+            }
+          ],
+          "successRate": 0.94375,
+          "throughput": 84.68872686483455,
+          "median": 58,
+          "p95": 197,
+          "queueWait": 21.38125,
+          "imbalance": 0.23435416574065845,
+          "timeoutRate": 0.01875
+        },
+        {
+          "policy": "trained_ppo",
+          "counts": {
+            "success": 154,
+            "timeout": 0,
+            "overloaded": 6,
+            "server_failed": 0
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 50,
+              "routesPerSlot": 16.666666666666668
+            },
+            {
+              "id": "srv-2",
+              "routed": 75,
+              "routesPerSlot": 25
+            },
+            {
+              "id": "srv-3",
+              "routed": 35,
+              "routesPerSlot": 11.666666666666666
+            }
+          ],
+          "modelVersion": "ppo-linear-v1-seed2026",
+          "successRate": 0.9625,
+          "throughput": 86.37128435221537,
+          "median": 61,
+          "p95": 198,
+          "queueWait": 20.40625,
+          "imbalance": 0.30935921676911454,
+          "timeoutRate": 0
+        }
+      ],
+      "comparisons": [
+        {
+          "baseline": "no_balancer",
+          "outcome": "win"
+        },
+        {
+          "baseline": "round_robin",
+          "outcome": "win"
+        },
+        {
+          "baseline": "random",
+          "outcome": "win"
+        },
+        {
+          "baseline": "least_connections",
+          "outcome": "win"
+        },
+        {
+          "baseline": "weighted_round_robin",
+          "outcome": "win"
+        },
+        {
+          "baseline": "ppo",
+          "outcome": "win"
+        }
+      ]
+    },
+    {
+      "scenario": "outage",
+      "config": {
+        "version": 1,
+        "workload": {
+          "totalRequests": 160,
+          "requestsPerSecond": 85,
+          "concurrentUsers": 10,
+          "pattern": "constant",
+          "complexity": "mixed",
+          "seed": 801,
+          "timeoutMs": 300
+        },
+        "servers": [
+          {
+            "id": "srv-1",
+            "name": "Server 1",
+            "region": "local",
+            "cpuCores": 4,
+            "memoryGb": 8,
+            "maxConcurrent": 3,
+            "weight": 4,
+            "baseLatencyMs": 12,
+            "status": "healthy"
+          },
+          {
+            "id": "srv-2",
+            "name": "Server 2",
+            "region": "local",
+            "cpuCores": 8,
+            "memoryGb": 16,
+            "maxConcurrent": 3,
+            "weight": 8,
+            "baseLatencyMs": 16,
+            "status": "healthy"
+          },
+          {
+            "id": "srv-3",
+            "name": "Server 3",
+            "region": "local",
+            "cpuCores": 2,
+            "memoryGb": 4,
+            "maxConcurrent": 3,
+            "weight": 2,
+            "baseLatencyMs": 20,
+            "status": "healthy"
+          }
+        ],
+        "primary": "srv-1",
+        "policies": [
+          "no_balancer",
+          "round_robin",
+          "random",
+          "least_connections",
+          "weighted_round_robin",
+          "ppo",
+          "trained_ppo"
+        ],
+        "incidents": [
+          {
+            "time": 520,
+            "server": "srv-1",
+            "type": "failure"
+          },
+          {
+            "time": 1050,
+            "server": "srv-1",
+            "type": "recovery"
+          }
+        ]
+      },
+      "results": [
+        {
+          "policy": "no_balancer",
+          "counts": {
+            "success": 57,
+            "timeout": 5,
+            "overloaded": 44,
+            "server_failed": 54
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 115,
+              "routesPerSlot": 38.333333333333336
+            },
+            {
+              "id": "srv-2",
+              "routed": 0,
+              "routesPerSlot": 0
+            },
+            {
+              "id": "srv-3",
+              "routed": 0,
+              "routesPerSlot": 0
+            }
+          ],
+          "successRate": 0.35625,
+          "throughput": 26.401111625752662,
+          "median": 162,
+          "p95": 253,
+          "queueWait": 42.8625,
+          "imbalance": 1.414213562373095,
+          "timeoutRate": 0.03125
+        },
+        {
+          "policy": "round_robin",
+          "counts": {
+            "success": 132,
+            "timeout": 20,
+            "overloaded": 5,
+            "server_failed": 3
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 38,
+              "routesPerSlot": 12.666666666666666
+            },
+            {
+              "id": "srv-2",
+              "routed": 62,
+              "routesPerSlot": 20.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 60,
+              "routesPerSlot": 20
+            }
+          ],
+          "successRate": 0.825,
+          "throughput": 61.13941639647985,
+          "median": 46,
+          "p95": 252,
+          "queueWait": 39.18125,
+          "imbalance": 0.20386883037875114,
+          "timeoutRate": 0.125
+        },
+        {
+          "policy": "random",
+          "counts": {
+            "success": 131,
+            "timeout": 22,
+            "overloaded": 6,
+            "server_failed": 1
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 41,
+              "routesPerSlot": 13.666666666666666
+            },
+            {
+              "id": "srv-2",
+              "routed": 62,
+              "routesPerSlot": 20.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 57,
+              "routesPerSlot": 19
+            }
+          ],
+          "successRate": 0.81875,
+          "throughput": 60.67623899953682,
+          "median": 49,
+          "p95": 239,
+          "queueWait": 39.93125,
+          "imbalance": 0.16793786053180507,
+          "timeoutRate": 0.1375
+        },
+        {
+          "policy": "least_connections",
+          "counts": {
+            "success": 153,
+            "timeout": 5,
+            "overloaded": 0,
+            "server_failed": 2
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 42,
+              "routesPerSlot": 14
+            },
+            {
+              "id": "srv-2",
+              "routed": 87,
+              "routesPerSlot": 29
+            },
+            {
+              "id": "srv-3",
+              "routed": 31,
+              "routesPerSlot": 10.333333333333334
+            }
+          ],
+          "successRate": 0.95625,
+          "throughput": 77.27272727272727,
+          "median": 55,
+          "p95": 158,
+          "queueWait": 4.7375,
+          "imbalance": 0.4542335577651655,
+          "timeoutRate": 0.03125
+        },
+        {
+          "policy": "weighted_round_robin",
+          "counts": {
+            "success": 155,
+            "timeout": 1,
+            "overloaded": 3,
+            "server_failed": 1
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 33,
+              "routesPerSlot": 11
+            },
+            {
+              "id": "srv-2",
+              "routed": 102,
+              "routesPerSlot": 34
+            },
+            {
+              "id": "srv-3",
+              "routed": 25,
+              "routesPerSlot": 8.333333333333334
+            }
+          ],
+          "successRate": 0.96875,
+          "throughput": 78.16439737771054,
+          "median": 74,
+          "p95": 188,
+          "queueWait": 26.475,
+          "imbalance": 0.6481343417841705,
+          "timeoutRate": 0.00625
+        },
+        {
+          "policy": "ppo",
+          "counts": {
+            "success": 158,
+            "timeout": 0,
+            "overloaded": 0,
+            "server_failed": 2
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 42,
+              "routesPerSlot": 14
+            },
+            {
+              "id": "srv-2",
+              "routed": 73,
+              "routesPerSlot": 24.333333333333332
+            },
+            {
+              "id": "srv-3",
+              "routed": 45,
+              "routesPerSlot": 15
+            }
+          ],
+          "successRate": 0.9875,
+          "throughput": 79.79797979797979,
+          "median": 60,
+          "p95": 182,
+          "queueWait": 5.43125,
+          "imbalance": 0.26175489489214904,
+          "timeoutRate": 0
+        },
+        {
+          "policy": "trained_ppo",
+          "counts": {
+            "success": 158,
+            "timeout": 0,
+            "overloaded": 0,
+            "server_failed": 2
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 37,
+              "routesPerSlot": 12.333333333333334
+            },
+            {
+              "id": "srv-2",
+              "routed": 82,
+              "routesPerSlot": 27.333333333333332
+            },
+            {
+              "id": "srv-3",
+              "routed": 41,
+              "routesPerSlot": 13.666666666666666
+            }
+          ],
+          "modelVersion": "ppo-linear-v1-seed2026",
+          "successRate": 0.9875,
+          "throughput": 79.79797979797979,
+          "median": 55,
+          "p95": 149,
+          "queueWait": 4.51875,
+          "imbalance": 0.3813012260667411,
+          "timeoutRate": 0
+        }
+      ],
+      "comparisons": [
+        {
+          "baseline": "no_balancer",
+          "outcome": "win"
+        },
+        {
+          "baseline": "round_robin",
+          "outcome": "win"
+        },
+        {
+          "baseline": "random",
+          "outcome": "win"
+        },
+        {
+          "baseline": "least_connections",
+          "outcome": "win"
+        },
+        {
+          "baseline": "weighted_round_robin",
+          "outcome": "win"
+        },
+        {
+          "baseline": "ppo",
+          "outcome": "win"
+        }
+      ]
+    },
+    {
+      "scenario": "outage",
+      "config": {
+        "version": 1,
+        "workload": {
+          "totalRequests": 160,
+          "requestsPerSecond": 85,
+          "concurrentUsers": 10,
+          "pattern": "constant",
+          "complexity": "mixed",
+          "seed": 802,
+          "timeoutMs": 300
+        },
+        "servers": [
+          {
+            "id": "srv-1",
+            "name": "Server 1",
+            "region": "local",
+            "cpuCores": 4,
+            "memoryGb": 8,
+            "maxConcurrent": 3,
+            "weight": 4,
+            "baseLatencyMs": 12,
+            "status": "healthy"
+          },
+          {
+            "id": "srv-2",
+            "name": "Server 2",
+            "region": "local",
+            "cpuCores": 8,
+            "memoryGb": 16,
+            "maxConcurrent": 3,
+            "weight": 8,
+            "baseLatencyMs": 16,
+            "status": "healthy"
+          },
+          {
+            "id": "srv-3",
+            "name": "Server 3",
+            "region": "local",
+            "cpuCores": 2,
+            "memoryGb": 4,
+            "maxConcurrent": 3,
+            "weight": 2,
+            "baseLatencyMs": 20,
+            "status": "healthy"
+          }
+        ],
+        "primary": "srv-1",
+        "policies": [
+          "no_balancer",
+          "round_robin",
+          "random",
+          "least_connections",
+          "weighted_round_robin",
+          "ppo",
+          "trained_ppo"
+        ],
+        "incidents": [
+          {
+            "time": 520,
+            "server": "srv-1",
+            "type": "failure"
+          },
+          {
+            "time": 1050,
+            "server": "srv-1",
+            "type": "recovery"
+          }
+        ]
+      },
+      "results": [
+        {
+          "policy": "no_balancer",
+          "counts": {
+            "success": 52,
+            "timeout": 7,
+            "overloaded": 48,
+            "server_failed": 53
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 114,
+              "routesPerSlot": 38
+            },
+            {
+              "id": "srv-2",
+              "routed": 0,
+              "routesPerSlot": 0
+            },
+            {
+              "id": "srv-3",
+              "routed": 0,
+              "routesPerSlot": 0
+            }
+          ],
+          "successRate": 0.325,
+          "throughput": 24.539877300613497,
+          "median": 172,
+          "p95": 275,
+          "queueWait": 40.65625,
+          "imbalance": 1.4142135623730951,
+          "timeoutRate": 0.04375
+        },
+        {
+          "policy": "round_robin",
+          "counts": {
+            "success": 146,
+            "timeout": 8,
+            "overloaded": 4,
+            "server_failed": 2
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 38,
+              "routesPerSlot": 12.666666666666666
+            },
+            {
+              "id": "srv-2",
+              "routed": 61,
+              "routesPerSlot": 20.333333333333332
+            },
+            {
+              "id": "srv-3",
+              "routed": 61,
+              "routesPerSlot": 20.333333333333332
+            }
+          ],
+          "successRate": 0.9125,
+          "throughput": 69.49071870537838,
+          "median": 60,
+          "p95": 244,
+          "queueWait": 25.8125,
+          "imbalance": 0.20329319959113243,
+          "timeoutRate": 0.05
+        },
+        {
+          "policy": "random",
+          "counts": {
+            "success": 135,
+            "timeout": 10,
+            "overloaded": 12,
+            "server_failed": 3
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 42,
+              "routesPerSlot": 14
+            },
+            {
+              "id": "srv-2",
+              "routed": 52,
+              "routesPerSlot": 17.333333333333332
+            },
+            {
+              "id": "srv-3",
+              "routed": 66,
+              "routesPerSlot": 22
+            }
+          ],
+          "successRate": 0.84375,
+          "throughput": 64.71716203259827,
+          "median": 75,
+          "p95": 267,
+          "queueWait": 45.375,
+          "imbalance": 0.18456028825291754,
+          "timeoutRate": 0.0625
+        },
+        {
+          "policy": "least_connections",
+          "counts": {
+            "success": 152,
+            "timeout": 5,
+            "overloaded": 0,
+            "server_failed": 3
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 48,
+              "routesPerSlot": 16
+            },
+            {
+              "id": "srv-2",
+              "routed": 81,
+              "routesPerSlot": 27
+            },
+            {
+              "id": "srv-3",
+              "routed": 31,
+              "routesPerSlot": 10.333333333333334
+            }
+          ],
+          "successRate": 0.95,
+          "throughput": 73.07692307692308,
+          "median": 39,
+          "p95": 134,
+          "queueWait": 0.25,
+          "imbalance": 0.3892099369235066,
+          "timeoutRate": 0.03125
+        },
+        {
+          "policy": "weighted_round_robin",
+          "counts": {
+            "success": 153,
+            "timeout": 6,
+            "overloaded": 0,
+            "server_failed": 1
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 33,
+              "routesPerSlot": 11
+            },
+            {
+              "id": "srv-2",
+              "routed": 102,
+              "routesPerSlot": 34
+            },
+            {
+              "id": "srv-3",
+              "routed": 25,
+              "routesPerSlot": 8.333333333333334
+            }
+          ],
+          "successRate": 0.95625,
+          "throughput": 72.20386974988202,
+          "median": 43,
+          "p95": 146,
+          "queueWait": 3.9,
+          "imbalance": 0.6481343417841705,
+          "timeoutRate": 0.0375
+        },
+        {
+          "policy": "ppo",
+          "counts": {
+            "success": 157,
+            "timeout": 1,
+            "overloaded": 0,
+            "server_failed": 2
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 53,
+              "routesPerSlot": 17.666666666666668
+            },
+            {
+              "id": "srv-2",
+              "routed": 66,
+              "routesPerSlot": 22
+            },
+            {
+              "id": "srv-3",
+              "routed": 41,
+              "routesPerSlot": 13.666666666666666
+            }
+          ],
+          "successRate": 0.98125,
+          "throughput": 80.10204081632654,
+          "median": 50,
+          "p95": 154,
+          "queueWait": 0.55625,
+          "imbalance": 0.19141741038891943,
+          "timeoutRate": 0.00625
+        },
+        {
+          "policy": "trained_ppo",
+          "counts": {
+            "success": 158,
+            "timeout": 0,
+            "overloaded": 0,
+            "server_failed": 2
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 43,
+              "routesPerSlot": 14.333333333333334
+            },
+            {
+              "id": "srv-2",
+              "routed": 80,
+              "routesPerSlot": 26.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 37,
+              "routesPerSlot": 12.333333333333334
+            }
+          ],
+          "modelVersion": "ppo-linear-v1-seed2026",
+          "successRate": 0.9875,
+          "throughput": 80.61224489795919,
+          "median": 52,
+          "p95": 144,
+          "queueWait": 0.475,
+          "imbalance": 0.35652401742379153,
+          "timeoutRate": 0
+        }
+      ],
+      "comparisons": [
+        {
+          "baseline": "no_balancer",
+          "outcome": "win"
+        },
+        {
+          "baseline": "round_robin",
+          "outcome": "win"
+        },
+        {
+          "baseline": "random",
+          "outcome": "win"
+        },
+        {
+          "baseline": "least_connections",
+          "outcome": "win"
+        },
+        {
+          "baseline": "weighted_round_robin",
+          "outcome": "win"
+        },
+        {
+          "baseline": "ppo",
+          "outcome": "win"
+        }
+      ]
+    },
+    {
+      "scenario": "outage",
+      "config": {
+        "version": 1,
+        "workload": {
+          "totalRequests": 160,
+          "requestsPerSecond": 85,
+          "concurrentUsers": 10,
+          "pattern": "constant",
+          "complexity": "mixed",
+          "seed": 803,
+          "timeoutMs": 300
+        },
+        "servers": [
+          {
+            "id": "srv-1",
+            "name": "Server 1",
+            "region": "local",
+            "cpuCores": 4,
+            "memoryGb": 8,
+            "maxConcurrent": 3,
+            "weight": 4,
+            "baseLatencyMs": 12,
+            "status": "healthy"
+          },
+          {
+            "id": "srv-2",
+            "name": "Server 2",
+            "region": "local",
+            "cpuCores": 8,
+            "memoryGb": 16,
+            "maxConcurrent": 3,
+            "weight": 8,
+            "baseLatencyMs": 16,
+            "status": "healthy"
+          },
+          {
+            "id": "srv-3",
+            "name": "Server 3",
+            "region": "local",
+            "cpuCores": 2,
+            "memoryGb": 4,
+            "maxConcurrent": 3,
+            "weight": 2,
+            "baseLatencyMs": 20,
+            "status": "healthy"
+          }
+        ],
+        "primary": "srv-1",
+        "policies": [
+          "no_balancer",
+          "round_robin",
+          "random",
+          "least_connections",
+          "weighted_round_robin",
+          "ppo",
+          "trained_ppo"
+        ],
+        "incidents": [
+          {
+            "time": 520,
+            "server": "srv-1",
+            "type": "failure"
+          },
+          {
+            "time": 1050,
+            "server": "srv-1",
+            "type": "recovery"
+          }
+        ]
+      },
+      "results": [
+        {
+          "policy": "no_balancer",
+          "counts": {
+            "success": 63,
+            "timeout": 3,
+            "overloaded": 41,
+            "server_failed": 53
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 115,
+              "routesPerSlot": 38.333333333333336
+            },
+            {
+              "id": "srv-2",
+              "routed": 0,
+              "routesPerSlot": 0
+            },
+            {
+              "id": "srv-3",
+              "routed": 0,
+              "routesPerSlot": 0
+            }
+          ],
+          "successRate": 0.39375,
+          "throughput": 29.439252336448597,
+          "median": 152,
+          "p95": 243,
+          "queueWait": 40.075,
+          "imbalance": 1.414213562373095,
+          "timeoutRate": 0.01875
+        },
+        {
+          "policy": "round_robin",
+          "counts": {
+            "success": 139,
+            "timeout": 14,
+            "overloaded": 5,
+            "server_failed": 2
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 39,
+              "routesPerSlot": 13
+            },
+            {
+              "id": "srv-2",
+              "routed": 60,
+              "routesPerSlot": 20
+            },
+            {
+              "id": "srv-3",
+              "routed": 61,
+              "routesPerSlot": 20.333333333333332
+            }
+          ],
+          "successRate": 0.86875,
+          "throughput": 64.7414997671169,
+          "median": 52,
+          "p95": 253,
+          "queueWait": 41.7125,
+          "imbalance": 0.19018905068378675,
+          "timeoutRate": 0.0875
+        },
+        {
+          "policy": "random",
+          "counts": {
+            "success": 130,
+            "timeout": 19,
+            "overloaded": 9,
+            "server_failed": 2
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 40,
+              "routesPerSlot": 13.333333333333334
+            },
+            {
+              "id": "srv-2",
+              "routed": 56,
+              "routesPerSlot": 18.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 64,
+              "routesPerSlot": 21.333333333333332
+            }
+          ],
+          "successRate": 0.8125,
+          "throughput": 60.54960409874243,
+          "median": 56,
+          "p95": 243,
+          "queueWait": 42.26875,
+          "imbalance": 0.18708286933869708,
+          "timeoutRate": 0.11875
+        },
+        {
+          "policy": "least_connections",
+          "counts": {
+            "success": 153,
+            "timeout": 5,
+            "overloaded": 0,
+            "server_failed": 2
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 41,
+              "routesPerSlot": 13.666666666666666
+            },
+            {
+              "id": "srv-2",
+              "routed": 87,
+              "routesPerSlot": 29
+            },
+            {
+              "id": "srv-3",
+              "routed": 32,
+              "routesPerSlot": 10.666666666666666
+            }
+          ],
+          "successRate": 0.95625,
+          "throughput": 77.82299084435402,
+          "median": 50,
+          "p95": 170,
+          "queueWait": 3.56875,
+          "imbalance": 0.4516462941284917,
+          "timeoutRate": 0.03125
+        },
+        {
+          "policy": "weighted_round_robin",
+          "counts": {
+            "success": 155,
+            "timeout": 4,
+            "overloaded": 0,
+            "server_failed": 1
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 33,
+              "routesPerSlot": 11
+            },
+            {
+              "id": "srv-2",
+              "routed": 102,
+              "routesPerSlot": 34
+            },
+            {
+              "id": "srv-3",
+              "routed": 25,
+              "routesPerSlot": 8.333333333333334
+            }
+          ],
+          "successRate": 0.96875,
+          "throughput": 72.19375873311597,
+          "median": 55,
+          "p95": 156,
+          "queueWait": 10.94375,
+          "imbalance": 0.6481343417841705,
+          "timeoutRate": 0.025
+        },
+        {
+          "policy": "ppo",
+          "counts": {
+            "success": 155,
+            "timeout": 3,
+            "overloaded": 0,
+            "server_failed": 2
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 52,
+              "routesPerSlot": 17.333333333333332
+            },
+            {
+              "id": "srv-2",
+              "routed": 74,
+              "routesPerSlot": 24.666666666666668
+            },
+            {
+              "id": "srv-3",
+              "routed": 34,
+              "routesPerSlot": 11.333333333333334
+            }
+          ],
+          "successRate": 0.96875,
+          "throughput": 78.84028484231943,
+          "median": 49,
+          "p95": 168,
+          "queueWait": 5.44375,
+          "imbalance": 0.3066961036596324,
+          "timeoutRate": 0.01875
+        },
+        {
+          "policy": "trained_ppo",
+          "counts": {
+            "success": 158,
+            "timeout": 0,
+            "overloaded": 0,
+            "server_failed": 2
+          },
+          "servers": [
+            {
+              "id": "srv-1",
+              "routed": 40,
+              "routesPerSlot": 13.333333333333334
+            },
+            {
+              "id": "srv-2",
+              "routed": 79,
+              "routesPerSlot": 26.333333333333332
+            },
+            {
+              "id": "srv-3",
+              "routed": 41,
+              "routesPerSlot": 13.666666666666666
+            }
+          ],
+          "modelVersion": "ppo-linear-v1-seed2026",
+          "successRate": 0.9875,
+          "throughput": 80.36622583926754,
+          "median": 56,
+          "p95": 156,
+          "queueWait": 3.79375,
+          "imbalance": 0.3403812201047526,
+          "timeoutRate": 0
+        }
+      ],
+      "comparisons": [
+        {
+          "baseline": "no_balancer",
+          "outcome": "win"
+        },
+        {
+          "baseline": "round_robin",
+          "outcome": "win"
+        },
+        {
+          "baseline": "random",
+          "outcome": "win"
+        },
+        {
+          "baseline": "least_connections",
+          "outcome": "win"
+        },
+        {
+          "baseline": "weighted_round_robin",
+          "outcome": "win"
+        },
+        {
+          "baseline": "ppo",
+          "outcome": "win"
+        }
+      ]
+    }
+  ]
+}

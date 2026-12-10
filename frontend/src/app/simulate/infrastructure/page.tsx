@@ -13,13 +13,15 @@ interface InfraNode {
   status: "healthy" | "degraded" | "offline";
 }
 
+const initialNodes: InfraNode[] = [
+  { id: "inf-1", name: "Cluster-Alpha", region: "us-east-1", load: 34, connections: 45, status: "healthy" },
+  { id: "inf-2", name: "Cluster-Beta", region: "us-west-2", load: 42, connections: 58, status: "healthy" },
+  { id: "inf-3", name: "Cluster-Gamma", region: "eu-central-1", load: 29, connections: 39, status: "healthy" },
+  { id: "inf-4", name: "Cluster-Delta", region: "ap-south-1", load: 38, connections: 52, status: "healthy" },
+];
+
 export default function InfrastructurePage() {
-  const [nodes, setNodes] = useState<InfraNode[]>([
-    { id: "inf-1", name: "Cluster-Alpha", region: "us-east-1", load: 34, connections: 45, status: "healthy" },
-    { id: "inf-2", name: "Cluster-Beta", region: "us-west-2", load: 42, connections: 58, status: "healthy" },
-    { id: "inf-3", name: "Cluster-Gamma", region: "eu-central-1", load: 29, connections: 39, status: "healthy" },
-    { id: "inf-4", name: "Cluster-Delta", region: "ap-south-1", load: 38, connections: 52, status: "healthy" },
-  ]);
+  const [nodes, setNodes] = useState<InfraNode[]>(initialNodes);
   const [failoverLog, setFailoverLog] = useState<string | null>(null);
 
   const toggleNodeState = (id: string) => {
@@ -54,82 +56,108 @@ export default function InfrastructurePage() {
     );
   };
 
+  const resetCluster = () => {
+    setNodes(initialNodes);
+    setFailoverLog(null);
+  };
+
   const healthyCount = nodes.filter((n) => n.status === "healthy").length;
+  const hasAlerts = nodes.some((n) => n.status !== "healthy");
 
   return (
     <div className="orbit-page">
       <Navbar />
 
-      <main className="orbit-main page-enter-anim">
-        <Link href="/simulate" className="back-link">
-          ← Back to Simulation Labs
-        </Link>
+      <main className="orbit-main page-enter-anim" style={{ paddingTop: "24px" }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "12px",
+            marginBottom: "20px",
+          }}
+        >
+          <Link href="/simulate" className="back-link" style={{ marginBottom: 0 }}>
+            ← Back to Simulation Labs
+          </Link>
+          {hasAlerts && (
+            <button
+              type="button"
+              className="orbit-btn orbit-btn-sm orbit-btn-emerald"
+              onClick={resetCluster}
+            >
+              Reset Cluster
+            </button>
+          )}
+        </div>
 
         {/* Page Header */}
-        <div style={{ marginBottom: "32px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "8px" }}>
-            <div
-              style={{
-                width: "40px",
-                height: "40px",
-                borderRadius: "10px",
-                backgroundColor: "rgba(52, 211, 153, 0.15)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="5" r="3" />
-                <circle cx="6" cy="19" r="3" />
-                <circle cx="18" cy="19" r="3" />
-                <line x1="12" y1="8" x2="6" y2="16" />
-                <line x1="12" y1="8" x2="18" y2="16" />
-              </svg>
+        <div className="orbit-lab-header">
+          <div>
+            <div className="orbit-lab-title-row">
+              <div className="orbit-lab-icon orbit-lab-icon-green">
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="5" r="3" />
+                  <circle cx="6" cy="19" r="3" />
+                  <circle cx="18" cy="19" r="3" />
+                  <line x1="12" y1="8" x2="6" y2="16" />
+                  <line x1="12" y1="8" x2="18" y2="16" />
+                </svg>
+              </div>
+              <h1 className="orbit-lab-title">Infrastructure Lab</h1>
             </div>
-            <div>
-              <h1 style={{ fontSize: "2.2rem", fontWeight: 800, color: "#ffffff", letterSpacing: "-0.02em" }}>
-                Infrastructure Playground
-              </h1>
-            </div>
+            <p className="orbit-lab-subtitle">
+              Build virtual servers, simulate regional hardware crashes, and observe autonomous
+              zero-downtime failover.
+            </p>
           </div>
-          <p style={{ color: "#94a3b8", fontSize: "1.05rem" }}>
-            Build virtual servers, simulate regional hardware crashes, and observe autonomous zero-downtime failover.
-          </p>
+          <span className="orbit-badge orbit-badge-green">Auto-Healing Mesh</span>
         </div>
 
         {/* Cluster Status Card */}
-        <div
-          style={{
-            backgroundColor: "rgba(18, 22, 31, 0.75)",
-            border: "1px solid rgba(255, 255, 255, 0.08)",
-            borderRadius: "14px",
-            padding: "20px 24px",
-            marginBottom: "28px",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: "16px",
-          }}
-        >
+        <div className="orbit-panel" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "16px" }}>
           <div>
-            <span style={{ fontSize: "0.78rem", color: "#34d399", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", display: "block" }}>
+            <span
+              style={{
+                fontSize: "0.78rem",
+                color: "#34d399",
+                fontWeight: 700,
+                textTransform: "uppercase",
+                letterSpacing: "0.06em",
+                display: "block",
+              }}
+            >
               Global Cluster Health
             </span>
-            <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#ffffff", marginTop: "2px" }}>
-              {healthyCount} of {nodes.length} Nodes Operational ({Math.round((healthyCount / nodes.length) * 100)}%)
+            <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#ffffff", marginTop: "4px" }}>
+              {healthyCount} of {nodes.length} Nodes Operational (
+              {Math.round((healthyCount / nodes.length) * 100)}%)
             </div>
           </div>
 
-          <div style={{ display: "flex", gap: "20px" }}>
+          <div style={{ display: "flex", gap: "24px" }}>
             <div>
               <div style={{ fontSize: "0.74rem", color: "#94a3b8" }}>TOTAL CAPACITY</div>
-              <div style={{ fontSize: "1.1rem", fontWeight: 800, color: "#ffffff" }}>18,000 req/s</div>
+              <div style={{ fontSize: "1.1rem", fontWeight: 800, color: "#ffffff" }}>
+                18,000 req/s
+              </div>
             </div>
             <div>
               <div style={{ fontSize: "0.74rem", color: "#94a3b8" }}>FAILOVER SPEED</div>
-              <div style={{ fontSize: "1.1rem", fontWeight: 800, color: "#34d399" }}>&lt; 20ms</div>
+              <div style={{ fontSize: "1.1rem", fontWeight: 800, color: "#34d399" }}>
+                &lt; 20ms
+              </div>
             </div>
           </div>
         </div>
@@ -154,85 +182,104 @@ export default function InfrastructurePage() {
         )}
 
         {/* Virtual Servers Grid */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "20px", marginBottom: "32px" }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
+            gap: "20px",
+            marginBottom: "32px",
+          }}
+        >
           {nodes.map((node) => {
             const isOffline = node.status === "offline";
             const isDegraded = node.status === "degraded";
             return (
               <div
                 key={node.id}
+                className="simple-card"
                 style={{
                   backgroundColor: isOffline
-                    ? "rgba(239, 68, 68, 0.05)"
+                    ? "rgba(239, 68, 68, 0.06)"
                     : isDegraded
-                    ? "rgba(245, 158, 11, 0.05)"
-                    : "rgba(18, 22, 31, 0.75)",
-                  border: isOffline
-                    ? "1px solid rgba(239, 68, 68, 0.3)"
+                    ? "rgba(245, 158, 11, 0.06)"
+                    : undefined,
+                  borderColor: isOffline
+                    ? "rgba(239, 68, 68, 0.32)"
                     : isDegraded
-                    ? "1px solid rgba(245, 158, 11, 0.3)"
-                    : "1px solid rgba(255, 255, 255, 0.08)",
+                    ? "rgba(245, 158, 11, 0.32)"
+                    : undefined,
                   borderRadius: "12px",
                   padding: "20px",
-                  transition: "all 0.25s ease",
                 }}
               >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
-                  <span style={{ fontSize: "1.02rem", fontWeight: 700, color: "#ffffff" }}>{node.name}</span>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginBottom: "14px",
+                  }}
+                >
+                  <span style={{ fontSize: "1.02rem", fontWeight: 700, color: "#ffffff" }}>
+                    {node.name}
+                  </span>
                   <span
-                    style={{
-                      fontSize: "0.72rem",
-                      fontWeight: 700,
-                      textTransform: "uppercase",
-                      padding: "2px 8px",
-                      borderRadius: "6px",
-                      backgroundColor: isOffline ? "#7f1d1d" : isDegraded ? "#78350f" : "#064e3b",
-                      color: isOffline ? "#fca5a5" : isDegraded ? "#fde68a" : "#34d399",
-                    }}
+                    className={`orbit-badge ${
+                      isOffline
+                        ? "orbit-badge-red"
+                        : isDegraded
+                        ? "orbit-badge-amber"
+                        : "orbit-badge-green"
+                    }`}
                   >
                     {node.status}
                   </span>
                 </div>
 
-                <div style={{ fontSize: "0.85rem", color: "#94a3b8", lineHeight: 1.8, marginBottom: "18px" }}>
-                  <div>Region: <strong style={{ color: "#ffffff" }}>{node.region}</strong></div>
-                  <div>CPU Load: <strong style={{ color: isOffline ? "#ef4444" : "#34d399" }}>{node.load}%</strong></div>
-                  <div>TCP Connections: <strong style={{ color: "#ffffff" }}>{node.connections}</strong></div>
+                <div style={{ fontSize: "0.85rem", color: "#94a3b8", lineHeight: 1.8, marginBottom: "14px" }}>
+                  <div>
+                    Region: <strong style={{ color: "#ffffff" }}>{node.region}</strong>
+                  </div>
+                  <div>
+                    CPU Load:{" "}
+                    <strong style={{ color: isOffline ? "#ef4444" : isDegraded ? "#fbbf24" : "#34d399" }}>
+                      {node.load}%
+                    </strong>
+                  </div>
+                  <div>
+                    TCP Connections: <strong style={{ color: "#ffffff" }}>{node.connections}</strong>
+                  </div>
+                </div>
+
+                <div className="arena-socket-track" style={{ marginBottom: "16px" }}>
+                  <div
+                    style={{
+                      height: "100%",
+                      width: `${node.load}%`,
+                      borderRadius: "9999px",
+                      backgroundColor: isOffline ? "#ef4444" : isDegraded ? "#f59e0b" : "#10b981",
+                      transition: "width 0.3s ease, background-color 0.3s ease",
+                    }}
+                  />
                 </div>
 
                 <div style={{ display: "flex", gap: "8px" }}>
                   <button
+                    type="button"
                     onClick={() => toggleNodeState(node.id)}
-                    style={{
-                      flex: 1,
-                      padding: "8px 12px",
-                      borderRadius: "6px",
-                      fontSize: "0.82rem",
-                      fontWeight: 600,
-                      cursor: "pointer",
-                      backgroundColor: isOffline ? "rgba(16, 185, 129, 0.2)" : "rgba(239, 68, 68, 0.2)",
-                      border: isOffline ? "1px solid rgba(16, 185, 129, 0.4)" : "1px solid rgba(239, 68, 68, 0.4)",
-                      color: isOffline ? "#34d399" : "#fca5a5",
-                      transition: "all 0.2s ease",
-                    }}
+                    className={`orbit-btn orbit-btn-sm ${
+                      isOffline ? "orbit-btn-emerald" : "orbit-btn-danger"
+                    }`}
+                    style={{ flex: 1 }}
                   >
                     {isOffline ? "Revive Node" : "Trigger Crash"}
                   </button>
 
                   {!isOffline && (
                     <button
+                      type="button"
                       onClick={() => spikeNode(node.id)}
-                      style={{
-                        padding: "8px 10px",
-                        borderRadius: "6px",
-                        fontSize: "0.82rem",
-                        fontWeight: 600,
-                        cursor: "pointer",
-                        backgroundColor: "rgba(245, 158, 11, 0.15)",
-                        border: "1px solid rgba(245, 158, 11, 0.3)",
-                        color: "#fde68a",
-                        transition: "all 0.2s ease",
-                      }}
+                      className="orbit-btn orbit-btn-sm orbit-btn-amber"
                     >
                       Spike 90%
                     </button>
@@ -243,6 +290,22 @@ export default function InfrastructurePage() {
           })}
         </div>
       </main>
+
+      <footer className="orbit-footer">
+        <div className="footer-content">
+          <div>
+            <strong style={{ color: "#ffffff" }}>ORBIT</strong>
+            {" // "}
+            <span>Infrastructure Lab</span>
+          </div>
+          <div>Every Request the right server every time.</div>
+          <div className="footer-links">
+            <Link href="/">Home</Link>
+            <Link href="/simulate">Simulate</Link>
+            <Link href="/simulate/arena">Arena</Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ORBIT",
-  description: "Autonomous Reinforcement Learning load balancer powered by Proximal Policy Optimization (PPO). Every Request, the right server every time.",
+  title: "LoadStream",
+  description: "Benchmark load-balancing policies with reproducible synthetic traffic and server incidents.",
 };
 
 export default function RootLayout({

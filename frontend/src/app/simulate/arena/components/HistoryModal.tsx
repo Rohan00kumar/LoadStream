@@ -19,27 +19,20 @@ export default function HistoryModal({
   const [runs, setRuns] = useState<SimulationRunHistory[]>([]);
   const [selectedRun, setSelectedRun] = useState<SimulationRunHistory | null>(null);
 
-  const loadHistory = () => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          setRuns(parsed);
-          if (parsed.length > 0 && !selectedRun) {
-            setSelectedRun(parsed[0]);
-          }
-        }
-      }
-    } catch (err) {
-      console.error("Failed to parse history from localStorage:", err);
-    }
-  };
-
   useEffect(() => {
-    if (isOpen) {
-      loadHistory();
-    }
+    if (!isOpen) return;
+    const timer = window.setTimeout(() => {
+      try {
+        const records: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
+        if (Array.isArray(records)) {
+          setRuns(records);
+          setSelectedRun(previous => previous ?? records[0] ?? null);
+        }
+      } catch {
+        setRuns([]);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [isOpen]);
 
   if (!isOpen) return null;

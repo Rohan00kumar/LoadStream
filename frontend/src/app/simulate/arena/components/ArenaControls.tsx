@@ -14,10 +14,6 @@ interface Props {
   onStop: () => void;
   onReset: () => void;
   onSpeedChange: (speed: SimulationSpeed) => void;
-  onOpenWorkloadModal: () => void;
-  onOpenServerModal: () => void;
-  onOpenHistoryModal: () => void;
-  onOpenGuideModal: () => void;
   canStart: boolean;
 }
 
@@ -33,10 +29,6 @@ export default function ArenaControls({
   onStop,
   onReset,
   onSpeedChange,
-  onOpenWorkloadModal,
-  onOpenServerModal,
-  onOpenHistoryModal,
-  onOpenGuideModal,
   canStart,
 }: Props) {
   const isRunning = state === "running";
@@ -57,82 +49,74 @@ export default function ArenaControls({
   );
 
   return (
-    <div className="rounded-xl border border-[#21262d] bg-[#0d1117] p-3.5 space-y-3">
-      {/* Primary Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {/* Playback Controls */}
-        <div className="flex items-center gap-2">
-          {state === "idle" && (
-            <button
-              onClick={onStart}
-              disabled={!canStart}
-              className={`px-4 py-1.5 rounded-lg text-xs font-semibold font-mono tracking-wide transition-all duration-150 active:scale-95 ${
-                canStart
-                  ? "bg-purple-600 hover:bg-purple-500 text-white shadow-sm shadow-purple-500/20"
-                  : "bg-[#21262d] text-slate-500 cursor-not-allowed"
-              }`}
-            >
-              Start Run
-            </button>
-          )}
+    <div className="arena-controls-bar">
+      {/* Left: Status, Clock, Progress */}
+      <div className="arena-metrics-cluster">
+        {/* Status */}
+        <div className="arena-metric-item">
+          <div className="arena-metric-label">Status</div>
+          <div
+            className="arena-metric-val"
+            style={{
+              color: isRunning
+                ? "#c084fc"
+                : isPaused
+                ? "#fbbf24"
+                : isCompleted
+                ? "#2dd4bf"
+                : "#10b981",
+              textTransform: "capitalize",
+            }}
+          >
+            {state === "idle" ? "Idle" : state}
+          </div>
+        </div>
 
-          {isRunning && (
-            <button
-              onClick={onPause}
-              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold font-mono bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition-all duration-150 active:scale-95"
-            >
-              Pause
-            </button>
-          )}
+        {/* Clock */}
+        <div className="arena-metric-item">
+          <div className="arena-metric-label">Clock</div>
+          <div className="arena-metric-val">
+            {formatTime(virtualTimeMs)}
+          </div>
+        </div>
 
-          {isPaused && (
-            <button
-              onClick={onResume}
-              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition-all duration-150 active:scale-95"
-            >
-              Resume
-            </button>
-          )}
+        {/* Progress with bar underneath */}
+        <div className="arena-metric-item" style={{ minWidth: "180px" }}>
+          <div className="arena-metric-label">Progress</div>
+          <div className="arena-metric-val" style={{ fontSize: "0.82rem" }}>
+            {processedCount} / {workloadConfig.totalRequests} reqs ({progressPercent.toFixed(0)}%)
+          </div>
+          {/* Sleek horizontal progress bar */}
+          <div className="arena-progress-track">
+            <div
+              className="arena-progress-fill"
+              style={{
+                width: `${progressPercent}%`,
+                background: isCompleted
+                  ? "#2dd4bf"
+                  : isRunning
+                  ? "linear-gradient(90deg, #10b981 0%, #38bdf8 100%)"
+                  : "#64748b",
+              }}
+            />
+          </div>
+        </div>
+      </div>
 
-          {(isRunning || isPaused) && (
-            <button
-              onClick={onStop}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold font-mono bg-[#21262d] border border-[#30363d] text-slate-300 hover:text-rose-400 hover:border-rose-500/40 transition-all duration-150 active:scale-95"
-            >
-              Stop
-            </button>
-          )}
-
-          {(isCompleted || state === "stopped" || isPaused) && (
-            <button
-              onClick={onReset}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold font-mono bg-[#21262d] border border-[#30363d] text-slate-300 hover:text-white transition-all duration-150 active:scale-95"
-            >
-              Reset
-            </button>
-          )}
-
-          {isCompleted && (
-            <button
-              onClick={onStart}
-              disabled={!canStart}
-              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold font-mono bg-purple-600 hover:bg-purple-500 text-white transition-all duration-150 active:scale-95"
-            >
-              Rerun
-            </button>
-          )}
-
-          {/* Speed Multiplier Segmented Buttons */}
-          <div className="flex items-center rounded-lg border border-[#30363d] bg-[#161b22] p-0.5 ml-2">
+      {/* Right: Speed Controls & Start Run Button */}
+      <div className="arena-actions-cluster">
+        {/* Speed Controls */}
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <span style={{ fontSize: "12px", color: "#8897ab", fontWeight: 500 }}>
+            Speed Controls
+          </span>
+          <div className="arena-speed-group">
             {([0.5, 1, 2, 4] as SimulationSpeed[]).map((s) => (
               <button
                 key={s}
+                type="button"
                 onClick={() => onSpeedChange(s)}
-                className={`px-2 py-0.5 text-[11px] font-mono rounded transition-colors ${
-                  speed === s
-                    ? "bg-purple-500/30 text-purple-200 font-bold"
-                    : "text-slate-400 hover:text-slate-200"
-                }`}
+                className={`arena-speed-btn ${speed === s ? "active" : ""}`}
               >
                 {s}x
               </button>
@@ -140,65 +124,75 @@ export default function ArenaControls({
           </div>
         </div>
 
-        {/* Configuration Modals Triggers */}
-        <div className="flex items-center gap-1.5 text-xs font-mono">
-          <button
-            onClick={onOpenWorkloadModal}
-            className="px-2.5 py-1.5 rounded-lg bg-[#161b22] border border-[#21262d] text-slate-300 hover:text-white hover:border-[#30363d] transition-colors"
-          >
-            Workload ({workloadConfig.pattern})
-          </button>
-          <button
-            onClick={onOpenServerModal}
-            className="px-2.5 py-1.5 rounded-lg bg-[#161b22] border border-[#21262d] text-slate-300 hover:text-white hover:border-[#30363d] transition-colors"
-          >
-            Cluster Nodes
-          </button>
-          <button
-            onClick={onOpenHistoryModal}
-            className="px-2.5 py-1.5 rounded-lg bg-[#161b22] border border-[#21262d] text-slate-300 hover:text-white hover:border-[#30363d] transition-colors"
-          >
-            History
-          </button>
-        </div>
-      </div>
-
-      {/* Progress & Runtime Status Bar */}
-      <div className="pt-2 border-t border-[#21262d] flex flex-col gap-1.5 text-[11px] font-mono">
-        <div className="flex items-center justify-between text-slate-400">
-          <div className="flex items-center gap-2">
-            <span
-              className={`px-1.5 py-0.2 rounded text-[10px] uppercase font-bold ${
-                isRunning
-                  ? "bg-purple-500/20 text-purple-300 border border-purple-500/40"
-                  : isPaused
-                  ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
-                  : isCompleted
-                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                  : "bg-slate-800 text-slate-400"
-              }`}
+        {/* Start / Action Button */}
+        <div>
+          {state === "idle" && (
+            <button
+              type="button"
+              onClick={onStart}
+              disabled={!canStart}
+              className="arena-btn-start"
             >
-              {state}
-            </span>
-            <span>Clock: {formatTime(virtualTimeMs)}</span>
-          </div>
+              Start Run
+            </button>
+          )}
 
-          <div className="flex items-center gap-3">
-            <span>
-              {processedCount} / {workloadConfig.totalRequests} reqs
-            </span>
-            <span className="text-white font-bold">{Math.round(progressPercent)}%</span>
-          </div>
-        </div>
+          {isRunning && (
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <button
+                type="button"
+                onClick={onPause}
+                style={{ padding: "8px 16px", borderRadius: "8px", backgroundColor: "rgba(245, 158, 11, 0.2)", color: "#fcd34d", border: "1px solid rgba(245, 158, 11, 0.4)", fontWeight: 700, cursor: "pointer", fontFamily: "monospace", fontSize: "12px" }}
+              >
+                Pause
+              </button>
+              <button
+                type="button"
+                onClick={onStop}
+                style={{ padding: "8px 14px", borderRadius: "8px", backgroundColor: "#162133", color: "#f87171", border: "1px solid rgba(239, 68, 68, 0.3)", fontWeight: 700, cursor: "pointer", fontFamily: "monospace", fontSize: "12px" }}
+              >
+                Stop
+              </button>
+            </div>
+          )}
 
-        {/* Crisp slim progress line */}
-        <div className="w-full h-1.5 bg-[#161b22] rounded-full overflow-hidden border border-[#21262d]">
-          <div
-            className={`h-full transition-all duration-200 ease-out ${
-              isRunning ? "progress-shimmer" : "bg-purple-500"
-            }`}
-            style={{ width: `${progressPercent}%` }}
-          />
+          {isPaused && (
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <button
+                type="button"
+                onClick={onResume}
+                className="arena-btn-start"
+              >
+                Resume
+              </button>
+              <button
+                type="button"
+                onClick={onReset}
+                style={{ padding: "8px 14px", borderRadius: "8px", backgroundColor: "#162133", color: "#cbd5e1", border: "1px solid #263752", fontWeight: 700, cursor: "pointer", fontFamily: "monospace", fontSize: "12px" }}
+              >
+                Reset
+              </button>
+            </div>
+          )}
+
+          {(isCompleted || state === "stopped") && (
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <button
+                type="button"
+                onClick={onStart}
+                className="arena-btn-start"
+              >
+                Run Again
+              </button>
+              <button
+                type="button"
+                onClick={onReset}
+                style={{ padding: "8px 14px", borderRadius: "8px", backgroundColor: "#162133", color: "#cbd5e1", border: "1px solid #263752", fontWeight: 700, cursor: "pointer", fontFamily: "monospace", fontSize: "12px" }}
+              >
+                Reset
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

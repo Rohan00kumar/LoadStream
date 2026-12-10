@@ -1,4 +1,5 @@
 export type AlgorithmType =
+  | "no_balancer"
   | "round_robin"
   | "random"
   | "least_connections"

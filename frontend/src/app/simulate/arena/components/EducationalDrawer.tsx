@@ -25,6 +25,27 @@ interface GuideContent {
 
 const GUIDES: GuideContent[] = [
   {
+    id: "no_balancer",
+    title: "NONE (No Balancer)",
+    category: "Direct Unbalanced Baseline",
+    badge: "O(1) No Balancing",
+    formula: "S_next = S[0]",
+    howItWorks:
+      "All requests are routed directly to a single primary server without any distribution across the cluster. Used as a baseline to demonstrate the catastrophic failure modes of un-balanced traffic.",
+    advantages: [
+      "Zero load balancer routing overhead or proxy latency.",
+      "Simplest possible single-server architecture.",
+    ],
+    disadvantages: [
+      "Single point of failure: node crash causes 100% outage.",
+      "Rapid queue backpressure, high tail latency, and connection refusal.",
+      "Idle cluster nodes receive zero utilization.",
+    ],
+    idealWorkloads: "Non-critical development or baseline testing.",
+    failureMode: "CPU saturation and socket depletion under modest traffic spikes.",
+    productionUse: "Legacy un-scaled single-server deployments.",
+  },
+  {
     id: "round_robin",
     title: "Round Robin",
     category: "Static Deterministic",

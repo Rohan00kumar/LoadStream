@@ -1,0 +1,18 @@
+{
+  "format": "loadstream-ppo-linear-v1",
+  "version": "ppo-linear-v1-seed2026",
+  "weights": [
+    5.831615448044616e-17,
+    -1.1470401114329558,
+    -1.216459037582651,
+    -0.20092857250666424,
+    -1.5560943745294884
+  ],
+  "training": {
+    "seed": 2026,
+    "iterations": 80,
+    "epochs": 5,
+    "clip": 0.2,
+    "learningRate": 0.15
+  }
+}

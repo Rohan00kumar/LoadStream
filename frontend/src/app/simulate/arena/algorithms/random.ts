@@ -1,8 +1,15 @@
 import { LoadBalancer, ServerRuntimeState } from "./base";
 import { AlgorithmType, SimulationRequest } from "../types";
 
+import { createPRNG } from "../engine/workloadGenerator";
+
 export class RandomBalancer implements LoadBalancer {
   readonly algorithmId: AlgorithmType = "random";
+
+  private random: () => number;
+  constructor(private seed = 42) {
+    this.random = createPRNG(seed);
+  }
 
   selectServer(
     _request: SimulationRequest,
@@ -14,9 +21,9 @@ export class RandomBalancer implements LoadBalancer {
 
     if (healthyServers.length === 0) return null;
 
-    const idx = Math.floor(Math.random() * healthyServers.length);
+    const idx = Math.floor(this.random() * healthyServers.length);
     return healthyServers[idx];
   }
 
-  reset(): void {}
+  reset(): void { this.random = createPRNG(this.seed); }
 }

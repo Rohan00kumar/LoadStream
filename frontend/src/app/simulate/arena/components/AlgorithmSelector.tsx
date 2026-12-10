@@ -7,17 +7,36 @@ import { PPOPolicyBalancer } from "../algorithms/ppoPolicy";
 interface Props {
   selectedAlgorithms: AlgorithmType[];
   onToggleAlgorithm: (algo: AlgorithmType) => void;
-  serverWeights: Record<string, number>;
-  onUpdateWeight: (serverId: string, weight: number) => void;
-  serverIds: string[];
+  serverCount: number;
+  workloadPattern: string;
+  onOpenServerModal: () => void;
+  onOpenWorkloadModal: () => void;
+  onCompareSelected?: () => void;
+  serverWeights?: Record<string, number>;
+  onUpdateWeight?: (serverId: string, weight: number) => void;
+  serverIds?: string[];
 }
 
 export const ALGORITHM_METADATA: Record<AlgorithmType, AlgorithmInfo> = {
+  no_balancer: {
+    id: "no_balancer",
+    name: "NONE (No Balancer)",
+    shortName: "NONE",
+    color: "#64748b",
+    tagline: "Direct Single Node",
+    explanation: "Sends all traffic directly to a single node without distribution.",
+    routingStrategy: "All traffic routed to the primary server without balancing.",
+    pros: ["Zero LB latency", "Simplest possible setup"],
+    cons: ["Zero redundancy", "Immediate single point of failure and bottleneck"],
+    bestFor: "Baseline comparison testing.",
+    status: "available",
+    statusBadge: "Unbalanced",
+  },
   round_robin: {
     id: "round_robin",
-    name: "Round Robin",
+    name: "RR (Round Robin)",
     shortName: "RR",
-    color: "#38bdf8",
+    color: "#10b981",
     tagline: "Sequential Cyclical",
     explanation: "Routes each incoming request to the next server in sequence.",
     routingStrategy: "Deterministic modular index increment across healthy nodes.",
@@ -29,9 +48,9 @@ export const ALGORITHM_METADATA: Record<AlgorithmType, AlgorithmInfo> = {
   },
   random: {
     id: "random",
-    name: "Random Selection",
+    name: "RND (Random Selection)",
     shortName: "RND",
-    color: "#94a3b8",
+    color: "#06b6d4",
     tagline: "Uniform Stochastic",
     explanation: "Selects an operational server uniformly at random.",
     routingStrategy: "Pseudo-random uniform draw across available healthy nodes.",
@@ -43,9 +62,9 @@ export const ALGORITHM_METADATA: Record<AlgorithmType, AlgorithmInfo> = {
   },
   least_connections: {
     id: "least_connections",
-    name: "Least Connections",
+    name: "LC (Least Connections)",
     shortName: "LC",
-    color: "#34d399",
+    color: "#3b82f6",
     tagline: "Active Socket Minimization",
     explanation: "Directs traffic to the server with lowest active concurrent sockets.",
     routingStrategy: "Selects argmin(activeRequests) among healthy servers.",
@@ -57,9 +76,9 @@ export const ALGORITHM_METADATA: Record<AlgorithmType, AlgorithmInfo> = {
   },
   weighted_round_robin: {
     id: "weighted_round_robin",
-    name: "Weighted Round Robin",
+    name: "WRR (Weighted Round Robin)",
     shortName: "WRR",
-    color: "#fbbf24",
+    color: "#f59e0b",
     tagline: "Capacity Proportional",
     explanation: "Dispatches requests cyclically according to assigned hardware weights.",
     routingStrategy: "Smooth interleaved deficit round-robin based on relative server capacity weights.",
@@ -71,9 +90,9 @@ export const ALGORITHM_METADATA: Record<AlgorithmType, AlgorithmInfo> = {
   },
   ppo: {
     id: "ppo",
-    name: "PPO Policy",
+    name: "PPO (PPO Policy)",
     shortName: "PPO",
-    color: "#a78bfa",
+    color: "#a855f7",
     tagline: "Neural Reinforcement Learning",
     explanation: "Actor-critic policy optimizing latency, queue backpressure, and SLA margins.",
     routingStrategy: "Infers optimal node probability distribution from server state telemetry.",
@@ -85,14 +104,29 @@ export const ALGORITHM_METADATA: Record<AlgorithmType, AlgorithmInfo> = {
   },
 };
 
+// Order matching the screenshot: NONE, RR, RND, LC, WRR, PPO
+const ORDERED_ALGORITHMS: AlgorithmType[] = [
+  "no_balancer",
+  "round_robin",
+  "random",
+  "least_connections",
+  "weighted_round_robin",
+  "ppo",
+];
+
 export default function AlgorithmSelector({
   selectedAlgorithms,
   onToggleAlgorithm,
+  serverCount,
+  workloadPattern,
+  onOpenServerModal,
+  onOpenWorkloadModal,
+  onCompareSelected,
   serverWeights,
   onUpdateWeight,
   serverIds,
 }: Props) {
-  const [ppoBadge, setPpoBadge] = useState<string>("Simulated Model");
+  const [, setPpoBadge] = useState<string>("Simulated Model");
 
   useEffect(() => {
     PPOPolicyBalancer.checkBackendAvailability().then((res) => {
@@ -103,74 +137,230 @@ export default function AlgorithmSelector({
   const hasWeighted = selectedAlgorithms.includes("weighted_round_robin");
 
   return (
-    <div className="space-y-3">
-      {/* Selector Chips Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-        {(Object.keys(ALGORITHM_METADATA) as AlgorithmType[]).map((key) => {
-          const meta = ALGORITHM_METADATA[key];
-          const isSelected = selectedAlgorithms.includes(key);
-          const badgeText = key === "ppo" ? ppoBadge : meta.statusBadge;
+    <div className="arena-sidebar">
+      {/* 3 Top Dropdown / Accordion Pills */}
+      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+        {/* 1. Active Nodes */}
+        <button
+          type="button"
+          onClick={onOpenServerModal}
+          className="arena-sidebar-pill"
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <span style={{ width: "10px", height: "10px", borderRadius: "50%", backgroundColor: "#10b981", boxShadow: "0 0 8px rgba(16, 185, 129, 0.4)", display: "inline-block" }} />
+            <span>
+              Active Nodes: {serverCount}
+            </span>
+          </div>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ color: "#8897ab" }}
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
 
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => onToggleAlgorithm(key)}
-              className={`p-3 rounded-xl border text-left transition-all duration-200 active:scale-95 cursor-pointer relative flex flex-col justify-between ${
-                isSelected
-                  ? "bg-[#161b22] border-purple-500/60 shadow-sm shadow-purple-500/10"
-                  : "bg-[#0d1117] border-[#21262d] hover:border-slate-700 opacity-60 hover:opacity-100"
-              }`}
+        {/* 2. Workload */}
+        <button
+          type="button"
+          onClick={onOpenWorkloadModal}
+          className="arena-sidebar-pill"
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#38bdf8"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <span className="font-mono text-[10px] font-semibold text-slate-400 uppercase">
-                    {meta.shortName}
-                  </span>
-                  <span
-                    className={`w-2 h-2 rounded-full ${
-                      isSelected ? "bg-purple-400" : "bg-slate-600"
-                    }`}
-                  />
-                </div>
-                <div className="text-xs font-semibold text-white truncate">
-                  {meta.name}
-                </div>
-                <div className="text-[11px] text-slate-400 mt-0.5 font-mono">
-                  {meta.tagline}
-                </div>
-              </div>
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg>
+            <span style={{ textTransform: "capitalize" }}>
+              Workload ({workloadPattern})
+            </span>
+          </div>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ color: "#8897ab" }}
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
 
-              <div className="mt-2.5 pt-2 border-t border-[#21262d] flex items-center justify-between">
-                <span className="text-[9px] font-mono text-slate-400 px-1.5 py-0.5 rounded bg-[#21262d]">
-                  {badgeText}
-                </span>
-                <span className="text-[10px] font-mono font-medium text-slate-400">
-                  {isSelected ? "Active" : "Off"}
-                </span>
+        {/* 3. Cluster Nodes */}
+        <button
+          type="button"
+          onClick={onOpenServerModal}
+          className="arena-sidebar-pill"
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#a78bfa"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="2" y="2" width="20" height="8" rx="2" />
+              <rect x="2" y="14" width="20" height="8" rx="2" />
+              <line x1="6" y1="6" x2="6.01" y2="6" />
+              <line x1="6" y1="18" x2="6.01" y2="18" />
+            </svg>
+            <span>
+              Cluster Nodes
+            </span>
+          </div>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ color: "#8897ab" }}
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Algorithm Selection Section */}
+      <div>
+        <div className="arena-sidebar-section-title">
+          SELECT ALGORITHMS
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+          {ORDERED_ALGORITHMS.map((algoKey) => {
+            const meta = ALGORITHM_METADATA[algoKey];
+            const isSelected = selectedAlgorithms.includes(algoKey);
+
+            return (
+              <div
+                key={algoKey}
+                onClick={() => onToggleAlgorithm(algoKey)}
+                className={`arena-algo-item ${isSelected ? "active" : ""}`}
+                style={{
+                  borderColor: isSelected ? meta.color : "#1f2c42",
+                  boxShadow: isSelected ? `0 0 10px ${meta.color}20` : "none",
+                }}
+              >
+                {/* Left: Checkbox + Label */}
+                <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
+                  <div
+                    className={`arena-checkbox ${isSelected ? "checked" : ""}`}
+                    style={{
+                      backgroundColor: isSelected ? meta.color : "transparent",
+                      borderColor: isSelected ? meta.color : "#475569",
+                    }}
+                  >
+                    {isSelected && (
+                      <svg
+                        width="11"
+                        height="11"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="3.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    )}
+                  </div>
+                  <span
+                    style={{
+                      fontSize: "12px",
+                      color: isSelected ? "#ffffff" : "#cbd5e1",
+                      fontWeight: isSelected ? 700 : 500,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {meta.name}
+                  </span>
+                </div>
+
+                {/* Right: Badge */}
+                <div style={{ marginLeft: "8px", flexShrink: 0 }}>
+                  <span
+                    className="arena-badge"
+                    style={{
+                      color: isSelected ? meta.color : "#64748b",
+                      padding: "2px 6px",
+                      borderRadius: "4px",
+                      backgroundColor: isSelected ? `${meta.color}15` : "rgba(255, 255, 255, 0.03)",
+                    }}
+                  >
+                    {isSelected ? "[Active]" : "[Off]"}
+                  </span>
+                </div>
               </div>
-            </button>
-          );
-        })}
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Compare Selected Button */}
+      <div>
+        <button
+          type="button"
+          onClick={onCompareSelected}
+          className="arena-btn-compare"
+        >
+          Compare Selected
+        </button>
       </div>
 
       {/* Inline Weights Editor if Weighted Round Robin is active */}
-      {hasWeighted && (
-        <div className="p-3 rounded-xl border border-amber-500/20 bg-amber-500/5 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="text-slate-300 font-mono text-[11px]">
-            <span className="font-semibold text-amber-400">WRR Node Weights:</span> Allocate relative traffic proportion per node
+      {hasWeighted && serverWeights && onUpdateWeight && serverIds && (
+        <div className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/5 space-y-2 text-xs">
+          <div className="text-[11px] font-mono text-amber-300 font-semibold">
+            WRR Node Weights:
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 gap-1.5">
             {serverIds.map((id) => (
-              <div key={id} className="flex items-center gap-1.5 bg-[#0d1117] border border-[#21262d] px-2 py-1 rounded-lg">
-                <span className="text-[10px] font-mono text-slate-400 uppercase">{id.replace("srv-", "")}</span>
+              <div
+                key={id}
+                className="flex items-center justify-between gap-1 bg-[#0d1421] border border-[#1e2a3f] px-2 py-1 rounded"
+              >
+                <span className="text-[10px] font-mono text-slate-400 uppercase">
+                  {id.replace("srv-", "")}
+                </span>
                 <input
                   type="number"
                   min={1}
-                  max={10}
+                  max={20}
                   value={serverWeights[id] ?? 1}
-                  onChange={(e) => onUpdateWeight(id, Math.max(1, parseInt(e.target.value) || 1))}
-                  className="w-10 bg-[#161b22] border border-[#30363d] rounded text-center text-xs text-amber-300 font-mono focus:outline-none focus:border-amber-500"
+                  onChange={(e) =>
+                    onUpdateWeight(id, Math.max(1, parseInt(e.target.value) || 1))
+                  }
+                  className="w-10 bg-[#162133] border border-[#263752] rounded px-1 text-center text-xs font-mono text-white"
                 />
               </div>
             ))}

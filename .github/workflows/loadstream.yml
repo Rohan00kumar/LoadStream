@@ -1,0 +1,36 @@
+name: LoadStream checks
+on: [push, pull_request]
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: loadstream
+          POSTGRES_USER: loadstream
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U loadstream" --health-interval 5s --health-retries 10
+    env:
+      LOADSTREAM_DATABASE_URL: postgresql+psycopg://loadstream:ci-only@localhost:5432/loadstream
+      LOADSTREAM_LOCAL_MODE: "1"
+      LOADSTREAM_REMOTE_EXECUTION: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run lint && npx tsc --noEmit && npx tsc -p tsconfig.benchmark.json && node --test tests/engine.test.mjs
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - run: python -m pip install -r requirements.txt pytest httpx
+        working-directory: backend
+      - run: python -m alembic upgrade head && python -m pytest tests/test_benchmarks.py
+        working-directory: backend

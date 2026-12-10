@@ -80,7 +80,7 @@ export default function WorkloadConfigModal({ isOpen, onClose, config, onSave }:
             ].map((p) => (
               <button
                 key={p.id}
-                onClick={() => applyPreset(p.id as any)}
+                onClick={() => applyPreset(p.id as Parameters<typeof applyPreset>[0])}
                 className="px-2.5 py-1 rounded bg-[#161b22] border border-[#21262d] text-slate-300 hover:text-white hover:border-purple-500/40 transition-colors text-[11px]"
               >
                 {p.label}

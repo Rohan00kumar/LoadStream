@@ -10,6 +10,7 @@ import {
   SimulationRunHistory,
 } from "../types";
 import { ServerRuntimeState, LoadBalancer } from "../algorithms/base";
+import { NoBalancer } from "../algorithms/noBalancer";
 import { RoundRobinBalancer } from "../algorithms/roundRobin";
 import { RandomBalancer } from "../algorithms/random";
 import { LeastConnectionsBalancer } from "../algorithms/leastConnections";
@@ -50,18 +51,18 @@ export class SimulationEngine {
 
   // Per-algorithm state
   private balancers: Record<AlgorithmType, LoadBalancer>;
-  private laneServers: Record<AlgorithmType, ServerRuntimeState[]> = {} as any;
-  private inFlightTasks: Record<AlgorithmType, InFlightTask[]> = {} as any;
-  private queuedTasks: Record<AlgorithmType, QueuedTask[]> = {} as any;
-  private results: Record<AlgorithmType, RequestResult[]> = {} as any;
-  private nextRequestIdx: Record<AlgorithmType, number> = {} as any;
+  private laneServers: Record<AlgorithmType, ServerRuntimeState[]> = {} as Record<AlgorithmType, ServerRuntimeState[]>;
+  private inFlightTasks: Record<AlgorithmType, InFlightTask[]> = {} as Record<AlgorithmType, InFlightTask[]>;
+  private queuedTasks: Record<AlgorithmType, QueuedTask[]> = {} as Record<AlgorithmType, QueuedTask[]>;
+  private results: Record<AlgorithmType, RequestResult[]> = {} as Record<AlgorithmType, RequestResult[]>;
+  private nextRequestIdx: Record<AlgorithmType, number> = {} as Record<AlgorithmType, number>;
 
   // Timing and execution
   private virtualTimeMs: number = 0;
   private isRunning: boolean = false;
   private isPaused: boolean = false;
   private speed: number = 1.0;
-  private timerId: any = null;
+  private timerId: ReturnType<typeof setTimeout> | null = null;
 
   // Events log (capped at 200)
   private events: SimulationEvent[] = [];
@@ -85,6 +86,7 @@ export class SimulationEngine {
     this.speed = speed;
 
     this.balancers = {
+      no_balancer: new NoBalancer(),
       round_robin: new RoundRobinBalancer(),
       random: new RandomBalancer(),
       least_connections: new LeastConnectionsBalancer(),
@@ -433,7 +435,7 @@ export class SimulationEngine {
     const maxProcessed = Math.max(...Object.values(this.results).map((r) => r.length));
     const progressPercent = Math.min(100, Math.round((maxProcessed / totalRequests) * 100));
 
-    const activeLaneMetrics: Record<AlgorithmType, Record<string, ServerLiveMetrics>> = {} as any;
+    const activeLaneMetrics: Record<AlgorithmType, Record<string, ServerLiveMetrics>> = {} as Record<AlgorithmType, Record<string, ServerLiveMetrics>>;
     for (const algo of this.selectedAlgos) {
       activeLaneMetrics[algo] = {};
       for (const s of this.laneServers[algo]) {
@@ -491,7 +493,7 @@ export class SimulationEngine {
     );
 
     // Calculate final metrics for each lane
-    const performances: Record<AlgorithmType, AlgorithmPerformance> = {} as any;
+    const performances: Record<AlgorithmType, AlgorithmPerformance> = {} as Record<AlgorithmType, AlgorithmPerformance>;
     for (const algo of this.selectedAlgos) {
       const liveMetrics: Record<string, ServerLiveMetrics> = {};
       for (const s of this.laneServers[algo]) {

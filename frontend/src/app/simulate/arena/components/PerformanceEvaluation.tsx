@@ -18,6 +18,7 @@ interface Props {
 }
 
 const ALGO_LABELS: Record<AlgorithmType, { name: string; tag: string }> = {
+  no_balancer: { name: "NONE (No Balancer)", tag: "DIRECT" },
   round_robin: { name: "Round Robin", tag: "CYCLIC" },
   random: { name: "Random", tag: "STOCHASTIC" },
   least_connections: { name: "Least Connections", tag: "DYNAMIC" },

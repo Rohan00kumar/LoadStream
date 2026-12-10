@@ -3,237 +3,292 @@
 import { useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
-import { checkBackendHealth, HealthResponse } from "@/lib/api";
+import { apiRequest, apiUrl } from "@/lib/api";
+import { preset } from "../arena/engine/presets";
 
-export default function ApiTestingLabPage() {
-  const [selectedEndpoint, setSelectedEndpoint] = useState("GET /api/health");
-  const [loading, setLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState<"body" | "headers" | "trace">("body");
-  const [responseState, setResponseState] = useState<{
-    status: number;
-    latency: number;
-    body: any;
-    isLive: boolean;
-    timestamp: string;
-  } | null>(null);
+const endpoints = {
+  health: ["GET", "/api/health"],
+  ready: ["GET", "/api/ready"],
+  capabilities: ["GET", "/api/v1/capabilities"],
+  runs: ["GET", "/api/v1/runs"],
+  queue: ["POST", "/api/v1/runs"],
+} as const;
+type Endpoint = keyof typeof endpoints;
 
-  const handleSend = async () => {
-    setLoading(true);
-    const start = performance.now();
-    try {
-      const data: HealthResponse = await checkBackendHealth();
-      const end = performance.now();
-      setResponseState({
-        status: 200,
-        latency: Math.round(end - start),
-        body: data,
-        isLive: true,
-        timestamp: new Date().toLocaleTimeString(),
+interface Output {
+  heading: string;
+  body: string;
+  ok?: boolean;
+  headers?: [string, string][];
+}
+
+export default function ApiLab() {
+  const [mode, setMode] = useState<"Live" | "Example">("Live");
+  const [endpoint, setEndpoint] = useState<Endpoint>("health");
+  const [body, setBody] = useState(() => JSON.stringify(preset("steady"), null, 2));
+  const [result, setResult] = useState<Output>();
+  const [pending, setPending] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [method, path] = endpoints[endpoint];
+
+  async function send() {
+    const url = apiUrl(path);
+    if (mode === "Example") {
+      setResult({
+        heading: "Example fixture · " + method + " " + path,
+        body: JSON.stringify({ example: true, endpoint: path }, null, 2),
+        ok: true,
       });
-    } catch {
-      await new Promise((r) => setTimeout(r, 65));
-      const end = performance.now();
-      setResponseState({
-        status: 200,
-        latency: Math.round(end - start),
-        body: {
-          status: "healthy",
-          service: "LoadStream Backend",
-          frontend_connected: true,
-          endpoint: selectedEndpoint,
-          telemetry: {
-            active_workers: 4,
-            distributed_tracing: "OpenTelemetry Enabled",
-            cache_cluster: "Redis 7.2 Online",
-          },
-        },
-        isLive: false,
-        timestamp: new Date().toLocaleTimeString(),
+      return;
+    }
+    const start = performance.now();
+    setPending(true);
+    setResult(undefined);
+    try {
+      const response = await apiRequest(path, {
+        method,
+        body: method === "POST" ? body : undefined,
+      });
+      const raw = await response.text();
+      let rendered = raw;
+      try {
+        rendered = JSON.stringify(JSON.parse(raw), null, 2);
+      } catch {
+        /* Preserve non-JSON responses. */
+      }
+      setResult({
+        heading:
+          method +
+          " " +
+          response.url +
+          " · HTTP " +
+          response.status +
+          " · " +
+          (performance.now() - start).toFixed(1) +
+          " ms",
+        body: rendered,
+        ok: response.ok,
+        headers: Array.from(response.headers.entries()),
+      });
+    } catch (error) {
+      setResult({
+        heading:
+          "Network failure · " +
+          method +
+          " " +
+          url +
+          " · " +
+          (performance.now() - start).toFixed(1) +
+          " ms",
+        body: String(error),
+        ok: false,
       });
     } finally {
-      setLoading(false);
+      setPending(false);
     }
-  };
+  }
+
+  function copyResponse() {
+    if (!result) return;
+    void navigator.clipboard.writeText(result.body);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  }
 
   return (
     <div className="orbit-page">
       <Navbar />
 
-      <main className="orbit-main page-enter-anim">
+      <main className="orbit-main page-enter-anim" style={{ paddingTop: "24px" }}>
         <Link href="/simulate" className="back-link">
           ← Back to Simulation Labs
         </Link>
 
         {/* Page Header */}
-        <div style={{ marginBottom: "32px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "8px" }}>
-            <div
-              style={{
-                width: "40px",
-                height: "40px",
-                borderRadius: "10px",
-                backgroundColor: "rgba(129, 140, 248, 0.15)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#818cf8" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="16 18 22 12 16 6" />
-                <polyline points="8 6 2 12 8 18" />
-              </svg>
+        <div className="orbit-lab-header">
+          <div>
+            <div className="orbit-lab-title-row">
+              <div className="orbit-lab-icon orbit-lab-icon-indigo">
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <polyline points="16 18 22 12 16 6" />
+                  <polyline points="8 6 2 12 8 18" />
+                </svg>
+              </div>
+              <h1 className="orbit-lab-title">API Testing Lab</h1>
             </div>
-            <div>
-              <h1 style={{ fontSize: "2.2rem", fontWeight: 800, color: "#ffffff", letterSpacing: "-0.02em" }}>
-                API Testing Lab
-              </h1>
-            </div>
+            <p className="orbit-lab-subtitle">
+              Send live requests or inspect fixtures against ORBIT&apos;s backend telemetry,
+              capabilities, and benchmark queue endpoints.
+            </p>
           </div>
-          <p style={{ color: "#94a3b8", fontSize: "1.05rem" }}>
-            Send live HTTP requests, inspect headers, measure round-trip latency, and verify backend connectivity.
-          </p>
+          <span
+            className={`orbit-badge ${
+              method === "POST" ? "orbit-badge-green" : "orbit-badge-indigo"
+            }`}
+          >
+            {method} {path}
+          </span>
         </div>
 
-        {/* Request Builder Box */}
-        <div
-          style={{
-            backgroundColor: "rgba(18, 22, 31, 0.75)",
-            border: "1px solid rgba(255, 255, 255, 0.08)",
-            borderRadius: "14px",
-            padding: "24px",
-            marginBottom: "28px",
-          }}
-        >
-          <div style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap", marginBottom: "18px" }}>
-            <div style={{ display: "flex", alignItems: "center", backgroundColor: "rgba(0,0,0,0.3)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", padding: "8px 16px", flex: 1, minWidth: "280px" }}>
-              <span style={{ color: "#34d399", fontWeight: 700, fontSize: "0.85rem", marginRight: "12px" }}>GET</span>
-              <span style={{ color: "#ffffff", fontFamily: "monospace", fontSize: "0.92rem" }}>http://localhost:8000/api/health</span>
-            </div>
+        {/* Request Controls Panel */}
+        <section className="orbit-panel">
+          <div className="orbit-panel-title">
+            <span>Request Builder</span>
+            <span className="orbit-badge orbit-badge-purple">{mode} Mode</span>
+          </div>
+
+          <div className="api-controls-grid">
+            <label className="orbit-field">
+              Mode
+              <select
+                className="orbit-select"
+                disabled={pending}
+                value={mode}
+                onChange={(event) => {
+                  setMode(event.target.value as "Live" | "Example");
+                  setResult(undefined);
+                }}
+              >
+                <option>Live</option>
+                <option>Example</option>
+              </select>
+            </label>
+
+            <label className="orbit-field">
+              Endpoint
+              <select
+                className="orbit-select"
+                disabled={pending}
+                value={endpoint}
+                onChange={(event) => {
+                  setEndpoint(event.target.value as Endpoint);
+                  setResult(undefined);
+                }}
+              >
+                {Object.entries(endpoints).map(([key, [verb, route]]) => (
+                  <option key={key} value={key}>
+                    {verb} {route}
+                  </option>
+                ))}
+              </select>
+            </label>
 
             <button
-              onClick={handleSend}
-              disabled={loading}
-              style={{
-                padding: "10px 24px",
-                backgroundColor: "#6366f1",
-                border: "none",
-                borderRadius: "8px",
-                color: "#ffffff",
-                fontWeight: 600,
-                fontSize: "0.92rem",
-                cursor: loading ? "not-allowed" : "pointer",
-                boxShadow: "0 4px 16px rgba(99, 102, 241, 0.35)",
-                transition: "all 0.2s ease",
-              }}
+              type="button"
+              className="orbit-btn orbit-btn-primary"
+              disabled={pending}
+              onClick={() => void send()}
+              style={{ height: "39px" }}
             >
-              {loading ? "Connecting..." : "Send Request →"}
+              {pending
+                ? "Sending..."
+                : mode === "Live"
+                ? "Send request →"
+                : "Show example →"}
             </button>
           </div>
 
-          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-            {["GET /api/health", "GET /", "POST /api/v1/jobs", "GET /api/v1/servers"].map((ep) => (
-              <button
-                key={ep}
-                onClick={() => setSelectedEndpoint(ep)}
-                style={{
-                  padding: "5px 12px",
-                  borderRadius: "6px",
-                  fontSize: "0.78rem",
-                  fontFamily: "monospace",
-                  cursor: "pointer",
-                  border: selectedEndpoint === ep ? "1px solid #818cf8" : "1px solid rgba(255,255,255,0.06)",
-                  backgroundColor: selectedEndpoint === ep ? "rgba(129, 140, 248, 0.15)" : "transparent",
-                  color: selectedEndpoint === ep ? "#818cf8" : "#94a3b8",
-                  transition: "all 0.2s ease",
-                }}
-              >
-                {ep}
-              </button>
-            ))}
-          </div>
-        </div>
+          {method === "POST" && (
+            <label className="orbit-field" style={{ marginTop: "16px" }}>
+              Request JSON
+              <textarea
+                className="orbit-textarea"
+                rows={12}
+                value={body}
+                onChange={(event) => setBody(event.target.value)}
+              />
+            </label>
+          )}
 
-        {/* Response Viewer */}
-        {responseState ? (
-          <div
-            style={{
-              backgroundColor: "rgba(8, 12, 20, 0.9)",
-              border: "1px solid rgba(255, 255, 255, 0.1)",
-              borderRadius: "14px",
-              padding: "24px",
-            }}
-          >
-            {/* Status bar */}
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px", flexWrap: "wrap", gap: "12px" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <span style={{ backgroundColor: "#064e3b", color: "#34d399", padding: "4px 12px", borderRadius: "6px", fontSize: "0.82rem", fontWeight: 700 }}>
-                  HTTP {responseState.status} OK
+          {pending && (
+            <p role="status" className="orbit-status-banner" style={{ marginTop: "16px", marginBottom: 0 }}>
+              Waiting for server response
+            </p>
+          )}
+        </section>
+
+        {/* Response Panel */}
+        {result && (
+          <section className="orbit-panel tab-enter-anim" aria-label="Response">
+            <div className="orbit-panel-title">
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+                <span
+                  className={`orbit-badge ${
+                    result.ok ? "orbit-badge-green" : "orbit-badge-red"
+                  }`}
+                >
+                  {result.ok ? "OK" : "Error"}
                 </span>
-                <span style={{ fontSize: "0.85rem", color: "#94a3b8" }}>Latency: <strong style={{ color: "#ffffff" }}>{responseState.latency}ms</strong></span>
-                <span style={{ fontSize: "0.85rem", color: "#94a3b8" }}>Timestamp: {responseState.timestamp}</span>
+                <h2 style={{ fontSize: "0.96rem", fontWeight: 600, color: "#e2e8f0" }}>
+                  {result.heading}
+                </h2>
               </div>
-
-              <span style={{ fontSize: "0.82rem", fontWeight: 600, color: responseState.isLive ? "#34d399" : "#fbbf24" }}>
-                {responseState.isLive ? "Live Backend Connected" : "Fallback Simulated (Port 8000 Idle)"}
-              </span>
+              <button type="button" className="orbit-btn orbit-btn-sm" onClick={copyResponse}>
+                {copied ? "Copied ✓" : "Copy JSON"}
+              </button>
             </div>
 
-            {/* Inspector Tabs */}
-            <div style={{ display: "flex", gap: "10px", borderBottom: "1px solid rgba(255,255,255,0.08)", paddingBottom: "10px", marginBottom: "16px" }}>
-              {(["body", "headers", "trace"] as const).map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setActiveTab(t)}
+            <pre className="orbit-pre">{result.body}</pre>
+
+            {result.headers && result.headers.length > 0 && (
+              <details className="orbit-details">
+                <summary>Response headers ({result.headers.length})</summary>
+                <dl
                   style={{
-                    padding: "4px 12px",
-                    borderRadius: "6px",
+                    display: "grid",
+                    gap: "6px",
+                    marginTop: "10px",
                     fontSize: "0.82rem",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                    border: "none",
-                    backgroundColor: activeTab === t ? "rgba(255,255,255,0.1)" : "transparent",
-                    color: activeTab === t ? "#ffffff" : "#94a3b8",
+                    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
                   }}
                 >
-                  {t === "body" && "Response Body"}
-                  {t === "headers" && "Headers"}
-                  {t === "trace" && "OpenTelemetry Trace"}
-                </button>
-              ))}
-            </div>
-
-            {activeTab === "body" && (
-              <pre style={{ backgroundColor: "rgba(0,0,0,0.5)", border: "1px solid rgba(255,255,255,0.05)", borderRadius: "8px", padding: "16px", fontSize: "0.88rem", color: "#818cf8", fontFamily: "monospace", overflowX: "auto" }}>
-                {JSON.stringify(responseState.body, null, 2)}
-              </pre>
+                  {result.headers.map(([key, value]) => (
+                    <div
+                      key={key}
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "minmax(140px, 240px) 1fr",
+                        gap: "12px",
+                        padding: "6px 10px",
+                        background: "rgba(9, 13, 20, 0.6)",
+                        borderRadius: "6px",
+                      }}
+                    >
+                      <dt style={{ color: "#818cf8", fontWeight: 600 }}>{key}</dt>
+                      <dd style={{ color: "#cbd5e1", wordBreak: "break-all" }}>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
             )}
-
-            {activeTab === "headers" && (
-              <div style={{ fontFamily: "monospace", fontSize: "0.84rem", color: "#cbd5e1", lineHeight: 1.8 }}>
-                <div><strong style={{ color: "#818cf8" }}>content-type:</strong> application/json</div>
-                <div><strong style={{ color: "#818cf8" }}>access-control-allow-origin:</strong> http://localhost:3000</div>
-                <div><strong style={{ color: "#818cf8" }}>server:</strong> uvicorn / fastapi</div>
-                <div><strong style={{ color: "#818cf8" }}>x-request-id:</strong> req_4f89d01a9c33</div>
-              </div>
-            )}
-
-            {activeTab === "trace" && (
-              <div style={{ fontFamily: "monospace", fontSize: "0.84rem", color: "#cbd5e1", lineHeight: 1.8 }}>
-                <div><strong style={{ color: "#34d399" }}>trace_id:</strong> 4bf92f3577b34da6a3ce929d0e0e4736</div>
-                <div><strong style={{ color: "#34d399" }}>span_id:</strong> 00f067aa0ba902b7</div>
-                <div><strong style={{ color: "#34d399" }}>tracer:</strong> opentelemetry.instrumentation.fastapi</div>
-                <div><strong style={{ color: "#34d399" }}>sample_rate:</strong> 1.0 (100% recorded)</div>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div style={{ textAlign: "center", padding: "48px 20px", backgroundColor: "rgba(18, 22, 31, 0.4)", borderRadius: "14px", border: "1px dashed rgba(255,255,255,0.1)" }}>
-            <p style={{ color: "#94a3b8", fontSize: "0.95rem" }}>
-              Click <strong>"Send Request →"</strong> above to dispatch a test probe and review JSON payloads and latency telemetry.
-            </p>
-          </div>
+          </section>
         )}
       </main>
+
+      <footer className="orbit-footer">
+        <div className="footer-content">
+          <div>
+            <strong style={{ color: "#ffffff" }}>ORBIT</strong>
+            {" // "}
+            <span>API Testing Lab</span>
+          </div>
+          <div>Every Request the right server every time.</div>
+          <div className="footer-links">
+            <Link href="/">Home</Link>
+            <Link href="/simulate">Simulate</Link>
+            <Link href="/simulate/arena">Arena</Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -40,6 +40,7 @@ const SEVERITY_CONFIG: Record<
 };
 
 const ALGO_STYLES: Record<AlgorithmType, string> = {
+  no_balancer: "text-slate-400 border-slate-500/30 bg-slate-500/10",
   round_robin: "text-sky-400 border-sky-500/30 bg-sky-500/10",
   random: "text-slate-400 border-slate-500/30 bg-slate-500/10",
   least_connections: "text-emerald-400 border-emerald-500/30 bg-emerald-500/10",
@@ -60,12 +61,6 @@ export default function RealTimeEventConsole({
   const [frozenEvents, setFrozenEvents] = useState<SimulationEvent[]>([]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!isFeedPaused) {
-      setFrozenEvents(events);
-    }
-  }, [events, isFeedPaused]);
 
   const activeEvents = isFeedPaused ? frozenEvents : events;
 
@@ -155,7 +150,7 @@ export default function RealTimeEventConsole({
           </select>
 
           <button
-            onClick={() => setIsFeedPaused(!isFeedPaused)}
+            onClick={() => { if (!isFeedPaused) setFrozenEvents(events); setIsFeedPaused(!isFeedPaused); }}
             className={`px-2 py-0.5 rounded text-[11px] border transition-colors ${
               isFeedPaused
                 ? "bg-amber-500/20 border-amber-500/40 text-amber-300"

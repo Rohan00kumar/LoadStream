@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "strict": true,
+    "skipLibCheck": true,
+    "outDir": ".benchmark",
+    "types": ["node"]
+  },
+  "include": [
+    "src/app/simulate/arena/engine/cli.ts",
+    "src/app/simulate/arena/engine/training.ts"
+  ]
+}
+
